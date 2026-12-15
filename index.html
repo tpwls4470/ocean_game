@@ -1716,15 +1716,19 @@
       return piece;
     }
 
+    const grabberGrip = new THREE.Vector3(0,0,-1.23);
+    const lobsterGrip = new THREE.Vector3(0,.185,-.105);
     function buildGrabber() {
       const tool = new THREE.Group();
       const steel = new THREE.MeshStandardMaterial({color:0x75868a,roughness:.38,metalness:.52});
+      const pads = new THREE.MeshStandardMaterial({color:0x253233,roughness:.87});
       capsuleBetween(tool,[0,0,.23],[0,0,-.93],.024,steel);
       const jaws = [-1,1].map(side => {
         const jaw = new THREE.Group();
         jaw.position.set(side*.022,0,-.92);
-        capsuleBetween(jaw,[0,0,0],[side*.11,0,-.16],.018,steel);
-        capsuleBetween(jaw,[side*.11,0,-.16],[side*.062,0,-.31],.015,steel);
+        capsuleBetween(jaw,[0,0,0],[side*.14,0,-.17],.018,steel);
+        capsuleBetween(jaw,[side*.14,0,-.17],[side*.118,0,-.28],.018,steel);
+        capsuleBetween(jaw,[side*.118,0,-.28],[side*.102,0,-.345],.023,pads);
         tool.add(jaw);
         return jaw;
       });
@@ -1771,7 +1775,8 @@
         [.002,.006,-.078,.080,.027],[-.005,.001,-.095,.063,.014]
       ],skin);
       flesh(hand,[
-        [-.21,-.154,.56,.109,.081],[-.134,-.10,.39,.093,.073],
+        [.027,-.43,1.50,.15,.109],[-.042,-.33,1.09,.127,.094],
+        [-.148,-.169,.58,.102,.078],[-.111,-.10,.39,.088,.069],
         [-.061,-.05,.219,.077,.058],[-.020,-.021,.117,.061,.044]
       ],sleeve);
       flesh(hand,[[-.019,-.020,.127,.061,.045],[-.011,-.015,.113,.054,.037],[0,-.006,.087,.048,.032]],skin);
@@ -1798,21 +1803,27 @@
       const thumb = new THREE.Group();
       thumb.position.set(.067,-.012,.02);
       thumb.rotation.y=-.88;
-      thumb.rotation.z=-.46;
+      thumb.rotation.z=-.42;
       hand.add(thumb);
-      flesh(thumb,[[0,0,.028,.027,.024],[0,0,.009,.030,.026],[0,-.007,-.027,.022,.021],[0,-.011,-.068,.020,.018],[0,-.014,-.121,.016,.014],[0,-.014,-.137,.002,.003]],skin);
+      flesh(thumb,[[0,0,.027,.029,.026],[0,0,.009,.031,.025],[0,-.006,-.030,.024,.022],[0,-.006,-.063,.021,.017]],skin);
+      const thumbTip = new THREE.Group();
+      thumbTip.position.set(0,-.006,-.053);
+      thumb.add(thumbTip);
+      flesh(thumbTip,[[0,0,.010,.021,.017],[0,0,-.011,.021,.018],[0,-.004,-.045,.017,.014],[0,-.004,-.068,.012,.010],[0,-.004,-.075,.002,.002]],skin);
       const thumbNail=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),nails);
-      thumbNail.position.set(0,-.002,-.111);
+      thumbNail.position.set(0,.010,-.050);
       thumbNail.scale.set(.011,.004,.022);
-      thumb.add(thumbNail);
+      thumbTip.add(thumbNail);
       hand.userData.digits=digits;
       hand.userData.thumb=thumb;
+      hand.userData.thumbTip=thumbTip;
       hand.visible=false;
       camera.add(hand);
       return hand;
     }
     const leftGlove = buildLeftHand();
     const gripOffset = new THREE.Vector3();
+    const readyToGrip = new THREE.Vector3(-.58,-.425,-.81);
 
     const toolMeshes = { harpoon: buildHarpoonMesh(false), net: buildNetMesh(), speargun: buildHarpoonMesh(true), grabber: buildGrabber(), trawler: new THREE.Group(), pod: new THREE.Group() };
 
@@ -2259,6 +2270,9 @@
 
     function buildLobster() {
       const animal = new THREE.Group(), legs=[], claws=[], antennae=[];
+      const tail = new THREE.Group();
+      tail.position.set(0,.132,.116);
+      animal.add(tail);
       function shell(parent,x,y,z,sx,sy,sz,material=lobsterShell) {
         const mesh = new THREE.Mesh(shellGeometry,material);
         mesh.position.set(x,y,z);
@@ -2271,11 +2285,11 @@
       shell(animal,0,.234,-.369,.029,.025,.081,lobsterEdge).rotation.x=.29;
       for(let i=0;i<6;i++) {
         const z=.117+i*.073, width=.167-i*.018;
-        shell(animal,0,.141-i*.011,z,width,.086-i*.006,.084);
-        shell(animal,0,.148-i*.011,z+.041,width*.90,.075-i*.005,.043,lobsterEdge);
+        shell(tail,0,.009-i*.011,z-.116,width,.086-i*.006,.084);
+        shell(tail,0,.016-i*.011,z-.075,width*.90,.075-i*.005,.043,lobsterEdge);
       }
       for(let i=-2;i<=2;i++) {
-        shell(animal,i*.050,.060,.576-Math.abs(i)*.012,.048,.017,.106,lobsterEdge).rotation.y=i*.23;
+        shell(tail,i*.050,-.072,.460-Math.abs(i)*.012,.048,.017,.106,lobsterEdge).rotation.y=i*.23;
       }
 
       for(const side of [-1,1]) {
@@ -2325,8 +2339,11 @@
       animal.userData.legs=legs;
       animal.userData.antennae=antennae;
       animal.userData.claws=claws;
+      animal.userData.tail=tail;
       return animal;
     }
+    const heldLobster = buildLobster();
+    const grabberTarget = new THREE.Vector3(), grabberOffset = new THREE.Vector3();
     const seabedProbe = new THREE.Raycaster();
     const wreckHabitatMesh = new THREE.Mesh(reefHabitat[0].geometry,reefMaterial);
     const down = new THREE.Vector3(0,-1,0);
@@ -2360,10 +2377,26 @@
         }
         animal.position.y += (lobster.bedY-animal.position.y)*.18;
         animal.rotation.y=i*1.2+Math.sin(movement)*.56;
-        animal.userData.legs.forEach((leg,index)=>{ leg.rotation.y=Math.sin(elapsed*5+index*1.8+i)*.18; });
-        animal.userData.antennae.forEach((antenna,index)=>{ antenna.rotation.y=Math.sin(elapsed*2.1+index+i)*.12; });
-        animal.userData.claws.forEach(({finger,side})=>{ finger.rotation.y=side*(.13+Math.sin(elapsed*1.7+i)*.11); });
+        animateLobsterLimbs(animal,elapsed+i,0);
       });
+    }
+
+    function animateLobsterLimbs(animal, time, struggle) {
+      const motion = animal.userData;
+      motion.legs.forEach((leg,index)=>{
+        const cycle=time*(5+struggle*12)+index*1.8;
+        leg.rotation.y=Math.sin(cycle)*(.18+struggle*.41);
+        leg.rotation.z=Math.sin(cycle-1)*struggle*.34;
+      });
+      motion.antennae.forEach((antenna,index)=>{
+        antenna.rotation.y=Math.sin(time*(2.1+struggle*7)+index)*(.12+struggle*.31);
+        antenna.rotation.x=Math.cos(time*8+index)*struggle*.20;
+      });
+      motion.claws.forEach(({finger,side})=>{
+        const flex=.13+Math.sin(time*(1.7+struggle*9)+side)*(.11+struggle*.21);
+        finger.rotation.y=side*Math.max(0,flex);
+      });
+      motion.tail.rotation.x = struggle * (.06+.52*Math.max(0,Math.sin(time*15-.65))**3);
     }
 
     // ==================== PROCEDURAL 3D CREATURE BUILDERS (Exact SeaGame Flow!) ====================
@@ -3608,30 +3641,124 @@
       if (capture.source) capture.source.respawnT = 7;
     }
 
+    function advanceHandRecovery(dt, elapsed) {
+      const recovery = unimpaleAnim;
+      recovery.t += dt;
+      const t = recovery.t, fish = recovery.mesh;
+      const raise = THREE.MathUtils.smoothstep(t,0,.37);
+      const reach = THREE.MathUtils.smoothstep(t,.35,.76);
+      const grip = THREE.MathUtils.smoothstep(t,.77,1.03);
+      const slide = THREE.MathUtils.smoothstep(t,1.12,1.49);
+      const separate = THREE.MathUtils.smoothstep(t,1.49,1.78);
+      const stow = THREE.MathUtils.smoothstep(t,1.79,2.27);
+
+      // Pause on the closed grip, then slide the fish toward the point before breaking contact.
+      toolPivot.position.set(.42-.24*raise+.40*separate,-.36+.27*raise-.21*separate,-.76+.46*raise+.10*separate);
+      toolPivot.rotation.set(-.08*raise+.17*separate,.19*raise-.20*separate,.045);
+      leftGlove.visible = true;
+      leftGlove.rotation.set(.19-.38*stow,-1.19+.22*stow,.33-.35*stow);
+      leftGlove.userData.digits.forEach(({root,tip,openYaw},index)=>{
+        root.rotation.x = -.045 - grip*(.64+index*.059);
+        root.rotation.y = openYaw*(1-.70*grip);
+        tip.rotation.x = -grip*(.72+index*.053);
+      });
+      leftGlove.userData.thumb.rotation.set(.07-grip*.34,-.95+grip*1.13,-.46+grip*.17);
+      leftGlove.userData.thumbTip.rotation.x = -grip*.66;
+
+      if (!recovery.detached) {
+        fish.position.z = -1.18-.34*slide;
+        toolPivot.updateWorldMatrix(true,true);
+        fish.getWorldPosition(candidateOffset);
+        camera.worldToLocal(candidateOffset);
+        gripOffset.set(.009,-.044,-.082).applyEuler(leftGlove.rotation);
+        candidateOffset.sub(gripOffset);
+        leftGlove.position.copy(readyToGrip).lerp(candidateOffset,reach);
+        if (t >= 1.12 && !recovery.slideSound) {
+          recovery.slideSound = true;
+          audio.playUnimpale();
+        }
+        if (t >= 1.49) {
+          leftGlove.updateWorldMatrix(true,true);
+          leftGlove.attach(fish);
+          recovery.detached = true;
+          recovery.grip = leftGlove.position.clone();
+        }
+      }
+      if (recovery.detached) {
+        leftGlove.position.copy(recovery.grip);
+        leftGlove.position.x -= .36*separate+.17*stow;
+        leftGlove.position.y -= .08*separate+.79*stow;
+        leftGlove.position.z += .10*separate+.40*stow;
+      }
+
+      fish.userData.mat.uniforms.uPhase.value = elapsed*14;
+      fish.userData.mat.uniforms.uStroke.value = .85-.63*grip;
+      if (t >= 2.27) {
+        fish.parent?.remove(fish);
+        fish.material.dispose();
+        leftGlove.visible = false;
+        releaseSpearedFish(recovery);
+        storeCatch(recovery.speciesId,'작살 회수');
+        unimpaleAnim = null;
+      }
+    }
+
     function advanceGrab(dt, elapsed) {
       grab.elapsed += dt;
-      const t = grab.elapsed;
-      const target = grab.target;
-      const reach = THREE.MathUtils.smoothstep(t,0,.31);
-      const retract = THREE.MathUtils.smoothstep(t,.42,1.03);
-      toolPivot.position.set(.34-.23*reach,-.38+.28*reach-.32*retract,-.55-.74*(reach-retract));
-      toolPivot.rotation.set(.11*reach+.37*retract,.08,0);
-      toolMeshes.grabber.userData.jaws.forEach((jaw,i) => { jaw.rotation.y = (i ? -1 : 1)*.22*(1-THREE.MathUtils.smoothstep(t,.24,.36)); });
-      if (t >= .33 && !grab.model && target?.mesh.visible && aimedPickup([target],3.4)) {
-        const model = target.mesh.clone();
-        model.position.set(0,0,-1.21);
-        model.rotation.set(0,Math.PI*.52,0);
-        toolMeshes.grabber.add(model);
-        grab.model = model;
-        target.mesh.visible = false;
-        target.readyAt = Infinity;
-      }
-      if (t >= 1.03) {
-        if (grab.model) {
-          grab.model.parent?.remove(grab.model);
-          target.readyAt = elapsed+18;
-          storeCatch('lobster','집게 채집');
+      const t = grab.elapsed, target = grab.target;
+      const reach = THREE.MathUtils.smoothstep(t,0,.43);
+      const open = THREE.MathUtils.smoothstep(t,.06,.27);
+      const close = THREE.MathUtils.smoothstep(t,.43,.58);
+      const lift = THREE.MathUtils.smoothstep(t,.57,1.16);
+      const stow = THREE.MathUtils.smoothstep(t,1.49,1.94);
+      const grabber = toolMeshes.grabber;
+      toolPivot.position.set(.34-.23*reach,-.38+.28*reach,-.55-.67*reach);
+      toolPivot.rotation.set(.10*reach,.08,0);
+      grabber.userData.jaws.forEach((jaw,i)=> {
+        jaw.rotation.y = (i ? -1 : 1)*.36*open*(1-close);
+      });
+
+      if (!grab.model && target?.mesh.visible && !grab.missed) {
+        target.mesh.localToWorld(grabberTarget.copy(lobsterGrip));
+        camera.worldToLocal(grabberTarget);
+        grabberOffset.copy(grabberGrip).applyEuler(toolPivot.rotation);
+        toolPivot.position.lerp(grabberTarget.sub(grabberOffset),reach);
+        if (t >= .56) {
+          if (aimedPickup([target],3.5)) {
+            const model = heldLobster;
+            model.scale.setScalar(.76);
+            grabber.add(model);
+            grab.model = model;
+            grab.holdPose = toolPivot.position.clone();
+            target.mesh.visible = false;
+            target.readyAt = Infinity;
+            audio.pulse('water',840,380,.15,.60,0,0,.01);
+          } else grab.missed = true;
         }
+      }
+
+      if (grab.model) {
+        const held = grab.model;
+        toolPivot.position.copy(grab.holdPose);
+        grabberTarget.set(.39,-.17,-.23);
+        toolPivot.position.lerp(grabberTarget,lift);
+        toolPivot.position.x += .26*stow;
+        toolPivot.position.y -= .78*stow;
+        toolPivot.rotation.set(.10+.26*lift-.16*stow,.08-.27*lift,.10*lift);
+        const struggle = 1-.39*lift;
+        held.rotation.set(.11+.16*Math.sin(t*17)*struggle,.35+.32*lift+.15*Math.sin(t*13)*struggle,.18*Math.cos(t*19)*struggle);
+        grabberOffset.copy(lobsterGrip).multiplyScalar(held.scale.x).applyEuler(held.rotation);
+        held.position.copy(grabberGrip).sub(grabberOffset);
+        animateLobsterLimbs(held,t,struggle);
+      } else if (t > .62) {
+        const reset = THREE.MathUtils.smoothstep(t,.62,1.04);
+        toolPivot.position.lerp(grabberTarget.set(.42,-.36,-.75),reset);
+        if (reset >= 1) grab = null;
+      }
+      if (grab?.model && t >= 1.94) {
+        grab.model.parent?.remove(grab.model);
+        target.readyAt = elapsed+18;
+        storeCatch('lobster','집게 채집');
         grab = null;
       }
     }
@@ -4911,56 +5038,7 @@
 
       const tool = TOOLS[state.toolIdx];
       if (unimpaleAnim) {
-        const capture = unimpaleAnim;
-        capture.t += dt;
-        const fm = capture.mesh;
-        const raise = THREE.MathUtils.smoothstep(capture.t,0,.34);
-        const approach = THREE.MathUtils.smoothstep(capture.t,.24,.61);
-        const detach = THREE.MathUtils.smoothstep(capture.t,.62,.98);
-        const stow = THREE.MathUtils.smoothstep(capture.t,.96,1.49);
-        toolPivot.position.set(.42-.29*raise+.24*stow,-.36+.27*raise-.19*stow,-.76+.41*raise);
-        toolPivot.rotation.set(-.08*raise,.25*raise-.22*stow,.055);
-        leftGlove.visible = true;
-        leftGlove.rotation.set(.54-.44*stow,-1.03+.29*stow,.16-.23*stow);
-        const curl = THREE.MathUtils.smoothstep(capture.t,.45,.69);
-        leftGlove.userData.digits.forEach(({root,tip,openYaw},index)=>{
-          root.rotation.x = -.11 + curl*(.76+index*.055);
-          root.rotation.y = openYaw*(1-.66*curl);
-          tip.rotation.x = curl*(.68+index*.048);
-        });
-        leftGlove.userData.thumb.rotation.set(.13+curl*.31,-.88+curl*.52,-.46-curl*.14);
-        if (!capture.detached) {
-          toolPivot.updateWorldMatrix(true,true);
-          fm.getWorldPosition(candidateOffset);
-          camera.worldToLocal(candidateOffset);
-          gripOffset.set(.022,-.022,-.112).applyEuler(leftGlove.rotation);
-          candidateOffset.sub(gripOffset);
-          leftGlove.position.set(-.69,-.58,-.67).lerp(candidateOffset,approach);
-          if (capture.t >= .62) {
-            leftGlove.updateWorldMatrix(true,true);
-            leftGlove.attach(fm);
-            capture.detached = true;
-            capture.grip = leftGlove.position.clone();
-            audio.playUnimpale();
-          }
-        }
-        if (capture.detached) {
-          leftGlove.position.copy(capture.grip);
-          leftGlove.position.z -= detach*.19;
-          leftGlove.position.x -= detach*.14+stow*.24;
-          leftGlove.position.y -= stow*.78;
-        }
-        
-        fm.userData.mat.uniforms.uPhase.value = elapsed*14;
-        fm.userData.mat.uniforms.uStroke.value = 1-.9*detach;
-        if (capture.t >= 1.49) {
-          fm.parent?.remove(fm);
-          fm.material.dispose();
-          leftGlove.visible = false;
-          releaseSpearedFish(capture);
-          storeCatch(capture.speciesId,'작살 회수');
-          unimpaleAnim = null;
-        }
+        advanceHandRecovery(dt,elapsed);
         toolMeshes[tool.id].visible = !state.trawlerMode;
       } else if (scoop) {
         advanceScoop(dt,elapsed);
