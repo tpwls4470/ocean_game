@@ -4210,7 +4210,7 @@
         else if (state.level >= it.reqLevel && state.gold >= it.price) { cls = 'can'; txt = it.price + 'G 구매'; }
         else if (state.level >= it.reqLevel) txt = '골드 부족';
         const detail = 'Lv.' + it.reqLevel + ' · ' + (it.price ? it.price + 'G' : '기본');
-        const card = shopCard(it.name,it.icon,detail,it.desc,txt,cls,cls === 'lock' || eq);
+        const card = shopCard(it.name,it.icon,detail,it.desc,txt,cls,cls === 'lock');
         card.querySelector('button').addEventListener('click', () => {
           if (it.owned) {
             if (state.shopTab === 'tools') selectTool(i);
