@@ -665,7 +665,7 @@
         <div id="trawler-banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l2 4h14l2-4H3Z"/><path d="M6 16V9h7l3 7"/><path d="M10 9V5h2"/></svg> 대형어선 싹쓸이 모드 — W/S 항해 · A/D 조타 · 클릭으로 초대형 그물 투하!</div>
         <div class="panel hotbar" id="hotbar"></div>
         <div class="hint-pill">
-          WASD 수영 · Space 대쉬 · E 상승 / C 심해 하강 · 좌클릭 작살(꾹 투척) · M 수산시장 · K 팔루다리움 · B 상점·강화 · L 도감 · N 낮/노을/밤
+          WASD 수영 · Space 대쉬 · E 상승 / C 심해 하강 · 좌클릭 작살(꾹 투척) · M 수산시장 · K 팔루다리움 · B 상점·강화 · L 도감 · N 낮/노을/밤 · V 소리
         </div>
       </div>
     </div>
@@ -837,7 +837,7 @@
             <button class="tab-btn" id="btn-pause-time" type="button">낮 / 노을 / 밤</button>
             <button class="tab-btn" id="btn-pause-whale" type="button">고래 앞으로</button>
             <button class="tab-btn" id="btn-touch" type="button">터치 패드</button>
-            <button class="tab-btn" id="btn-mute" type="button">소리 켜짐</button>
+            <button class="tab-btn" id="btn-mute" type="button">소리 끄기</button>
           </div>
           <button class="mini-btn danger" id="btn-pause-mode" type="button" style="padding:11px; width:100%; font-size:15px;">나가기 (모드 선택)</button>
         </div>
@@ -1062,6 +1062,13 @@
         this.submerged = false;
         this.depth = 0;
         this.filterFrequency = 0;
+        this.nextStroke = 0;
+        this.nextBubbles = 0;
+        this.nextWildlife = 0;
+        this.nextSchool = 0;
+        this.nextPass = 0;
+        this.nextCall = 0;
+        this.nextSurf = 0;
       }
 
       init() {
@@ -1075,18 +1082,35 @@
           }
           this.setupAmbience();
         }
-        if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+        if (this.ctx.state !== 'running') {
+          this.ctx.resume().then(() => this.refreshControl()).catch(() => this.refreshControl());
+        }
+        this.refreshControl();
       }
 
       setupAmbience() {
         const ctx = this.ctx;
+        this.master = ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 1;
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -15;
+        compressor.ratio.value = 5;
+        compressor.knee.value = 10;
+        compressor.attack.value = .004;
+        compressor.release.value = .18;
+        this.master.connect(compressor);
+        compressor.connect(ctx.destination);
+        this.effects = ctx.createGain();
+        this.effects.gain.value = 0;
+        this.effects.connect(this.master);
+        ctx.onstatechange = () => this.refreshControl();
         this.ambienceGain = ctx.createGain();
-        this.ambienceGain.gain.value = this.muted ? 0 : 1;
-        this.ambienceGain.connect(ctx.destination);
+        this.ambienceGain.connect(this.master);
 
         const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
         const samples = buffer.getChannelData(0);
         for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * 0.34;
+        this.noise = buffer;
         const rumble = ctx.createBufferSource();
         rumble.buffer = buffer;
         rumble.loop = true;
@@ -1149,29 +1173,168 @@
 
       updateAmbienceLevels() {
         const now = this.ctx.currentTime;
-        const waterLevel = this.active && this.submerged && this.underwaterLoaded ? 1.1 : 0;
-        const rumbleLevel = this.active ? (this.submerged ? (this.underwaterLoaded ? 0 : 0.25) : 0.14) : 0;
+        const waterLevel = this.active && this.submerged && this.underwaterLoaded ? 2.05 : 0;
+        const rumbleLevel = this.active ? (this.submerged ? (this.underwaterLoaded ? .35 : 1.15) : .6) : 0;
+        this.effects.gain.setTargetAtTime(this.active ? 1 : 0, now, .022);
         this.waterGain.gain.setTargetAtTime(waterLevel, now, 0.12);
         this.rumbleGain.gain.setTargetAtTime(rumbleLevel, now, 0.12);
       }
 
       setMuted(muted) {
         this.muted = muted;
-        if (this.ambienceGain) this.ambienceGain.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, 0.04);
+        if (this.master) this.master.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, .012);
+        this.refreshControl();
       }
       tone(f1, f2, dur, type, vol) {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
         osc.type = type || 'sine'; osc.frequency.setValueAtTime(f1, now); osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
         g.gain.setValueAtTime(vol || 0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur);
+        osc.connect(g); g.connect(this.master); osc.start(now); osc.stop(now + dur);
       }
       playHarpoon(r, gun) { const p = 1 + (r || 0) * 0.65; this.tone((gun ? 520 : 320) * p, gun ? 110 : 85, 0.2, gun ? 'square' : 'sawtooth', 0.14); }
       playNet(big) { this.tone(big ? 180 : 240, big ? 620 : 480, 0.24, 'sine', 0.14); }
       playCatch() { this.tone(523.25, 783.99, 0.14, 'sine', 0.16); setTimeout(() => this.tone(783.99, 1046.5, 0.18, 'sine', 0.14), 85); }
-      playUnimpale() { this.tone(420, 210, 0.16, 'triangle', 0.12); setTimeout(() => this.tone(660, 990, 0.16, 'sine', 0.15), 110); }
-      playHit() { this.tone(170, 55, 0.16, 'square', 0.17); }
-      playSplash() { this.tone(380, 120, 0.26, 'triangle', 0.14); this.tone(240, 520, 0.16, 'sine', 0.09); }
+      refreshControl() {
+        const button = document.getElementById('btn-mute');
+        const blocked = this.ctx && this.ctx.state !== 'running';
+        button.textContent = this.muted || blocked ? '소리 켜기' : '소리 끄기';
+        button.setAttribute('aria-pressed',String(!this.muted && !blocked));
+      }
+
+      // Short filtered bursts and pitched water transients share the game's mixer.
+      pulse(kind, from, to, duration, level, pan = 0, delay = 0, attack = .012) {
+        if (!this.ctx || this.muted || !this.active) return;
+        const ctx = this.ctx;
+        const start = ctx.currentTime + delay;
+        const end = start + duration;
+        const envelope = ctx.createGain();
+        envelope.gain.setValueAtTime(0, start);
+        envelope.gain.linearRampToValueAtTime(level, start + attack);
+        envelope.gain.exponentialRampToValueAtTime(.0001, end);
+        if (pan && ctx.createStereoPanner) {
+          const stereo = ctx.createStereoPanner();
+          stereo.pan.value = pan;
+          envelope.connect(stereo);
+          stereo.connect(this.effects);
+        } else envelope.connect(this.effects);
+        const noise = kind === 'water';
+        const source = noise ? ctx.createBufferSource() : ctx.createOscillator();
+        const voice = noise ? ctx.createBiquadFilter() : source;
+        if (noise) {
+          source.buffer = this.noise;
+          source.loop = true;
+          voice.type = 'bandpass';
+          voice.Q.value = .68;
+          source.connect(voice);
+        } else voice.type = kind;
+        voice.frequency.setValueAtTime(from,start);
+        voice.frequency.exponentialRampToValueAtTime(to,end);
+        voice.connect(envelope);
+        if (noise) source.start(start, Math.random()*1.8);
+        else source.start(start);
+        source.stop(end);
+      }
+
+      bubbles(count, level, pan = 0) {
+        for (let i=0; i<count; i++) {
+          const pitch = 250 + Math.random()*780;
+          this.pulse('sine',pitch,pitch*1.7,.085,level*(.5+Math.random()*.5),pan,i*.055+Math.random()*.04,.005);
+        }
+      }
+      playSplash(entering) {
+        this.pulse('water',entering ? 4800 : 420,entering ? 160 : 4200,1.05,1.35,0,0,.065);
+        this.pulse('water',entering ? 640 : 2400,entering ? 110 : 850,.88,1.25,0,.11,.08);
+        this.bubbles(entering ? 12 : 4,.065);
+      }
+      playHit() {
+        this.pulse('water',2300,260,.28,1.45);
+        this.pulse('sine',215,62,.21,.29,0,0,.003);
+        this.bubbles(3,.045);
+      }
+      playUnimpale() {
+        this.pulse('water',480,2300,.31,.93);
+        this.pulse('sine',380,125,.14,.13,0,.14);
+        this.pulse('water',1550,180,.38,1.2,0,.19);
+        this.bubbles(4,.047);
+      }
+      playDolphin(level, pan) {
+        this.pulse('sine',980,2210,.36,level*.095,pan,0,.17);
+        this.pulse('sine',1860,1170,.3,level*.075,pan,.32,.09);
+        for (let i=0; i<7; i++) this.pulse('sine',2400,1350,.024,level*.055,pan,.72+i*.048,.002);
+      }
+
+      updateOcean(position, right, swimming, dash, boat) {
+        if (!this.active || this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        if (!this.submerged && now >= this.nextSurf) {
+          this.nextSurf = now + 1.65 + Math.random();
+          this.pulse('water',580,1850,3.4,.59,0,0,.85);
+        }
+        if (swimming && !boat && now >= this.nextStroke) {
+          this.nextStroke = now + (dash ? .36 : .68);
+          this.strokeSide = this.strokeSide === .36 ? -.36 : .36;
+          const pitch = (this.submerged ? 1050 : 3300) * (.85 + Math.random()*.3);
+          this.pulse('water',pitch,210,dash ? .52 : .84,dash ? 1.55 : 1.15,this.strokeSide,0,.105);
+          this.pulse('water',360,900,.52,.62,-this.strokeSide,.12,.08);
+          this.bubbles(3,.029,this.strokeSide);
+        }
+        if (!this.submerged) return;
+        if (now >= this.nextBubbles) {
+          this.nextBubbles = now + 3.6 + Math.random()*2;
+          this.bubbles(6,.029);
+        }
+        if (now < this.nextWildlife) return;
+        this.nextWildlife = now + .24;
+        let fish = null, large = null, dolphin = null;
+        let fishRange = 10, largeRange = 24, callRange = 48;
+        for (const school of schools) {
+          for (const member of school.boids) {
+            if (!member.alive) continue;
+            const distance = position.distanceTo(member.pos);
+            if (distance < fishRange) {
+              fishRange = distance;
+              fish = member.pos;
+            }
+          }
+        }
+        for (const animal of swimmers) {
+          if (!animal.alive) continue;
+          const point = animal.mesh.position;
+          const distance = position.distanceTo(point);
+          if (animal.speciesId === 'dolphin' && distance < callRange) {
+            dolphin = point;
+            callRange = distance;
+          }
+          if (animal.length >= 3 && distance < largeRange) {
+            large = point;
+            largeRange = distance;
+          } else if (distance < fishRange) {
+            fish = point;
+            fishRange = distance;
+          }
+        }
+        const pan = (point, distance) => THREE.MathUtils.clamp(
+          ((point.x-position.x)*right.x + (point.z-position.z)*right.z)/Math.max(.1,distance),-.9,.9);
+        if (fish && now >= this.nextSchool) {
+          this.nextSchool = now + .9 + Math.random()*1.4;
+          const side = pan(fish,fishRange);
+          const level = .5*(1-fishRange/10);
+          this.pulse('water',1550,420,.48,level,side,0,.085);
+          this.pulse('water',860,260,.41,level*.8,side,.15,.04);
+        }
+        if (large && now >= this.nextPass) {
+          this.nextPass = now + 3.5;
+          const side = pan(large,largeRange);
+          const level = 1.55*(1-largeRange/24);
+          this.pulse('water',190,480,2.1,level,side,0,.52);
+          this.pulse('water',460,85,2.4,level,side,.4,.35);
+        }
+        if (dolphin && now >= this.nextCall) {
+          this.nextCall = now + 8 + Math.random()*6;
+          this.playDolphin(1-callRange/48,pan(dolphin,callRange));
+        }
+      }
       playProt() { this.tone(440, 330, 0.22, 'sine', 0.12); }
       playHurt() { this.tone(140, 48, 0.3, 'sawtooth', 0.24); }
       playLevelUp() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => setTimeout(() => this.tone(n, n * 1.02, 0.22, 'triangle', 0.18), i * 95)); }
@@ -1182,7 +1345,7 @@
         const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
         osc.type = 'sine'; osc.frequency.setValueAtTime(122, now); osc.frequency.exponentialRampToValueAtTime(62, now + 2.2); osc.frequency.exponentialRampToValueAtTime(94, now + 3.4);
         g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(vol, now + 0.45); g.gain.exponentialRampToValueAtTime(0.001, now + 3.5);
-        osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 3.6);
+        osc.connect(g); g.connect(this.effects); osc.start(now); osc.stop(now + 3.6);
       }
     }
     const audio = new SoundEngine();
@@ -1339,8 +1502,9 @@
 
             // Subtle crisp stars at night above horizon
             if (uNight > 0.2 && d.y > 0.04) {
-              vec2 sg = floor(vec2(atan(d.x, d.z) * 28.0, d.y * 55.0));
-              float st = step(0.992, starHash(sg)) * smoothstep(0.04, 0.25, d.y) * uNight;
+              vec2 starUV = vec2(atan(d.x, d.z) * 72.0, d.y * 80.0);
+              vec2 sg = floor(starUV);
+              float st = step(0.97, starHash(sg)) * (1.0-smoothstep(.04,.21,length(fract(starUV)-.5))) * smoothstep(0.04, 0.25, d.y) * uNight;
               sky += vec3(0.85, 0.93, 1.0) * st * 0.85;
             }
 
@@ -1360,10 +1524,10 @@
     // Smooth, Physically-Authentic Ocean Surface (Clean Snell's Window underwater + Endless Sparkling Horizon above!)
     const waterSurfaceGeo = new THREE.PlaneGeometry(1400, 1400, 8, 8); waterSurfaceGeo.rotateX(Math.PI / 2);
     const waterSurfaceMesh = new THREE.Mesh(waterSurfaceGeo, new THREE.ShaderMaterial({
-      uniforms: { uSurfaceY: waterU.uSurfaceY, uScatterColor: waterU.uScatterColor, uAbsorb: waterU.uAbsorb, uFogDensity: waterU.uFogDensity, uLookSpan: waterU.uLookSpan, uTime: waterU.uTime, uSunDir: { value: SUN_DIR } },
+      uniforms: { uSurfaceY: waterU.uSurfaceY, uScatterColor: waterU.uScatterColor, uAbsorb: waterU.uAbsorb, uFogDensity: waterU.uFogDensity, uLookSpan: waterU.uLookSpan, uTime: waterU.uTime, uNight: skyDome.material.uniforms.uNight, uSunDir: { value: SUN_DIR } },
       vertexShader: `varying vec3 vWP; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vWP=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
       fragmentShader: WATER_INC + `
-        uniform float uTime;
+        uniform float uTime, uNight;
         uniform vec3 uSunDir;
         varying vec3 vWP;
 
@@ -1409,6 +1573,7 @@
             vec3 horizonCol = vec3(0.84, 0.94, 0.99);
             float horizFade = smoothstep(70.0, 340.0, dist);
             col = mix(col, horizonCol, horizFade);
+            col *= mix(vec3(1.),vec3(.17,.25,.41),uNight);
             gl_FragColor = vec4(col, 1.0);
           }
         }
@@ -1416,6 +1581,116 @@
       transparent: true, side: THREE.DoubleSide, depthWrite: false
     }));
     scene.add(waterSurfaceMesh);
+
+    // Distant scenery follows the horizon, with slow parallax as the diver moves.
+    const coast = new THREE.Group();
+    const beacon = new THREE.MeshBasicMaterial({color:0xffefac});
+    coast.visible = false;
+    scene.add(coast);
+    function createCoast() {
+      const terrain = new THREE.BufferGeometry();
+      const positions = [], colors = [], indices = [];
+      let seed = 9249;
+      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const trees = [];
+      const segments = 84, rings = 25;
+      function island(x,z,width,height,phase) {
+        const first = positions.length/3;
+        for (let ring=0; ring<=rings; ring++) {
+          const r = ring/rings;
+          for (let j=0; j<segments; j++) {
+            const angle = j/segments * Math.PI * 2;
+            const radius = r*(1+.11*Math.sin(angle*3+phase)+.065*Math.sin(angle*7));
+            const u = radius*Math.cos(angle), v = radius*Math.sin(angle);
+            const ridge = .86+.16*Math.sin(u*8+phase)+.14*Math.cos(v*9+u*4)+.065*Math.sin(u*21-v*10);
+            const h = height*Math.pow(1-r,1.32)*ridge + r*(random()-.5)*1.15 - .85;
+            const px = x+width*u, pz = z+width*.73*v;
+            positions.push(px,h,pz);
+            const tint = new THREE.Color(h<.95 ? 0xd9c390 : h<2.8 ? 0x716e58 : 0x375d47);
+            tint.multiplyScalar(.82+random()*.27);
+            colors.push(tint.r,tint.g,tint.b);
+            if (ring && h>2.5 && random()<.3) trees.push([px,h,pz]);
+            if (!ring) continue;
+            const a = first+ring*segments+j, b = first+ring*segments+(j+1)%segments;
+            indices.push(a-segments,b-segments,a,a,b-segments,b);
+          }
+        }
+      }
+      for (const args of [
+        [-87,-155,65,35,1],[-47,-147,33,18,3],[-114,-135,41,20,2],
+        [84,-137,46,15,3],[121,-159,40,26,4],[55,-136,20,7,5],
+        [-202,-42,69,48,3],[150,55,48,32,1],[96,173,71,26,6],
+        [-48,153,48,32,3],[-106,191,58,46,1],[-128,75,36,16,5]
+      ]) island(...args);
+      terrain.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      terrain.setIndex(indices);
+      terrain.computeVertexNormals();
+      const land = new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
+      coast.add(land);
+      const forest = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
+        new THREE.MeshLambertMaterial(),trees.length);
+      const dummy = new THREE.Object3D();
+      trees.forEach(([x,y,z],i) => {
+        const radius = .68 + random()*1.42;
+        dummy.position.set(x,y+.4,z);
+        dummy.scale.set(radius,radius*(.95+random()),radius);
+        dummy.rotation.y = random()*6;
+        dummy.updateMatrix();
+        forest.setMatrixAt(i,dummy.matrix);
+        forest.setColorAt(i,new THREE.Color().setHSL(.36+random()*.08,.34,.18+random()*.14));
+      });
+      coast.add(forest);
+      const white = new THREE.MeshLambertMaterial({color:0xfff4db});
+      const red = new THREE.MeshLambertMaterial({color:0xcf402d});
+      const dark = new THREE.MeshLambertMaterial({color:0x243746});
+      function part(parent,geometry,material,x,y,z) {
+        const mesh = new THREE.Mesh(geometry,material);
+        mesh.position.set(x,y,z);
+        parent.add(mesh);
+        return mesh;
+      }
+      const lighthouse = new THREE.Group();
+      lighthouse.position.set(53,0,-136);
+      coast.add(lighthouse);
+      function tower(top,bottom,h,y,material) {
+        part(lighthouse,new THREE.CylinderGeometry(top,bottom,h,18),material,0,y,0);
+      }
+      tower(2.35,3.8,10,5,white);
+      tower(2,2.36,4,12,red);
+      tower(1.72,2,4,16,white);
+      tower(2.55,2.45,.65,18.1,dark);
+      tower(1.42,1.42,2.6,19.6,beacon);
+      tower(.12,2.18,1.8,21.8,red);
+      tower(.08,.1,2,23,dark);
+      for (let i=0;i<6;i++) {
+        const a = Math.PI*i/3;
+        part(lighthouse,new THREE.CylinderGeometry(.09,.09,2.7,5),dark,1.42*Math.sin(a),19.6,1.42*Math.cos(a));
+      }
+      part(lighthouse,new THREE.BoxGeometry(7,4,5),white,4,5,0);
+      part(lighthouse,new THREE.ConeGeometry(5.2,2.4,4),red,4,8,0).rotation.y = Math.PI/4;
+      const boat = new THREE.Group();
+      coast.add(boat);
+      part(boat,new THREE.CylinderGeometry(4.6,3.1,1.6,10),dark,0,.25,0).scale.z=.38;
+      part(boat,new THREE.CylinderGeometry(.07,.1,11,6),dark,0,6,0);
+      const sails = new THREE.BufferGeometry();
+      sails.setAttribute('position',new THREE.Float32BufferAttribute([
+        -.23,11,0, -4.6,2,0, -.23,2,0, .23,9,0, .23,2,0, 3.5,2.2,0
+      ],3));
+      sails.computeVertexNormals();
+      part(boat,sails,new THREE.MeshLambertMaterial({color:0xfff4d8,emissive:0x605645,side:THREE.DoubleSide}),0,0,0);
+      const materials = new Set();
+      coast.traverse(object => {
+        if (object.material && object.material !== beacon) materials.add(object.material);
+      });
+      for (const material of materials) {
+        const dayColor = material.color.clone();
+        material.userData.dayColor = dayColor;
+      }
+      coast.userData.materials = materials;
+      return boat;
+    }
+    const sailboat = createCoast();
 
     // Sunlit volumetric god-rays
     const raysMat = new THREE.ShaderMaterial({
@@ -2561,6 +2836,10 @@
     function applyTimeMode(mode, silent) {
       state.timeMode = mode;
       const su = skyDome.material.uniforms;
+      const brightness = mode === 'night' ? .2 : mode === 'sunset' ? .74 : 1;
+      for (const material of coast.userData.materials) {
+        material.color.copy(material.userData.dayColor).multiplyScalar(brightness);
+      }
       if (mode === 'day') {
         waterU.uScatterColor.value.setRGB(0.055, 0.68, 0.87);
         waterU.uAbsorb.value.set(0.026, 0.0085, 0.0055);
@@ -2947,6 +3226,8 @@
       bodyPos.set(0, mode === 'predator' ? -46 : -5.5, 2.0); bodyVel.set(0, 0, 0);
       state.wasBelowSurface = true;
       audio.setEnvironment(-bodyPos.y, true, !document.hidden);
+      audio.playSplash(true);
+      audio.nextCall = (audio.ctx?.currentTime || 0) + 1.8;
       yaw = 0; pitch = -0.21; targetYaw = 0; targetPitch = -0.21;
       Object.keys(toolMeshes).forEach(k => { toolMeshes[k].visible = (k === TOOLS[state.toolIdx].id); });
       ['start-modal', 'shop-modal', 'dex-modal', 'rank-modal', 'over-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -3618,6 +3899,11 @@
       if (e.code === 'Space' && state.started && !state.paused) e.preventDefault();
       keys[e.code] = true;
       if (!state.started || !document.getElementById('start-modal').classList.contains('hidden')) return;
+      if (e.code === 'KeyV' && !e.repeat) {
+        document.getElementById('btn-mute').click();
+        showToast(audio.muted ? '소리 꺼짐' : '소리 켜짐', '');
+        return;
+      }
       if (e.code === 'Escape') {
         const anyOpen = ['shop-modal', 'dex-modal', 'market-modal', 'aqua-modal'].some(id => !document.getElementById(id).classList.contains('hidden'));
         if (anyOpen) {
@@ -4016,7 +4302,7 @@
       const isBelowNow = bodyPos.y < 0.0;
       if (isBelowNow !== state.wasBelowSurface && !state.trawlerMode) {
         state.wasBelowSurface = isBelowNow;
-        audio.playSplash();
+        audio.playSplash(isBelowNow);
         state.dropletTimer = 1.4;
         document.getElementById('droplet-sheen').style.opacity = isBelowNow ? '0.55' : '0.85';
       }
@@ -4038,6 +4324,14 @@
       }
 
       const isAbove = bodyPos.y >= 0.0;
+      coast.visible = isAbove;
+      if (isAbove) {
+        coast.position.set(bodyPos.x - 14*Math.sin(bodyPos.x/65),0,bodyPos.z - 14*Math.sin(bodyPos.z/65));
+        sailboat.position.set(9+Math.sin(elapsed*.046)*22,.14*Math.sin(elapsed*1.4),-90);
+        sailboat.rotation.z = .038*Math.sin(elapsed*1.2);
+        const flash = Math.pow(Math.max(0,Math.cos(elapsed*1.65)),10);
+        beacon.color.setRGB(.85+flash,.65+flash,.28+flash*.68);
+      }
       skyDome.visible = isAbove; backdropMesh.visible = !isAbove;
       skyDome.position.set(bodyPos.x, 0, bodyPos.z); backdropMesh.position.copy(bodyPos);
       waterSurfaceMesh.position.set(bodyPos.x, 0, bodyPos.z); raysGroup.position.set(bodyPos.x, 0, bodyPos.z);
@@ -4045,6 +4339,7 @@
 
       const depth = Math.max(0, -bodyPos.y);
       audio.setEnvironment(depth, !isAbove && !state.trawlerMode, !document.hidden);
+      audio.updateOcean(bodyPos, _right, _wish.lengthSq() > .36, state.isDashingNow, state.trawlerMode);
       // Auto deep-sea headlamp & Pod high-power searchlight so deep sea is ALWAYS bright & visible!
       const baseLantern = state.timeMode === 'night' ? (1.15 + state.upgrades.lantern * 0.32) : (state.timeMode === 'sunset' ? 0.25 : 0.0);
       const deepAuto = depth > 35 ? Math.min(1.45, (depth - 35) * 0.015 + state.upgrades.lantern * 0.22) : 0.0;
@@ -4071,7 +4366,7 @@
                 sw.alive = false; sw.mesh.visible = false; sw.respawnT = info.cat === 'boss' ? 16 : 9;
                 const trophy = createImpaledFishModel(sw.speciesId);
                 if (trophy) { trophy.position.copy(sp.pos); scene.add(trophy); sp.caughtMesh = trophy; }
-                const r = addScoreAndGold(sw.speciesId); audio.playCatch(); showCatchBanner(r, 1, '작살');
+                const r = addScoreAndGold(sw.speciesId); audio.playHit(); showCatchBanner(r, 1, '작살');
                 showToast((info.cat === 'boss' ? '👑 보스 격파! ' : '') + r.gradeLabel + info.emoji + ' ' + info.name + ' (' + r.cm + 'cm) +' + r.pts + '점' + (r.dropMat ? ' · ' + r.dropMat : ''), 'levelup');
               } else {
                 audio.playHit(); showToast('🔱 ' + info.name + ' 명중! (-' + dmg + ', 남은 HP: ' + sw.hp + '/' + sw.maxHp + ')', 'danger');
@@ -4089,7 +4384,7 @@
                   b.alive = false; b.respawnT = 6;
                   const trophy = createImpaledFishModel(sc.speciesId);
                   if (trophy) { trophy.position.copy(sp.pos); scene.add(trophy); sp.caughtMesh = trophy; }
-                  const r = addScoreAndGold(sc.speciesId); audio.playCatch(); showCatchBanner(r, 1, '작살');
+                  const r = addScoreAndGold(sc.speciesId); audio.playHit(); showCatchBanner(r, 1, '작살');
                   showToast(r.gradeLabel + info.emoji + ' ' + info.name + ' (' + r.cm + 'cm) 어창 보관!' + (r.dropMat ? ' · ' + r.dropMat : ''), r.grade >= 2 || info.cat === 'biggame' ? 'levelup' : 'gold');
                 } else {
                   audio.playHit(); showToast('🔱 ' + info.name + ' 명중! (남은 HP: ' + b.hp + '/' + b.maxHp + ')', 'danger');
@@ -4531,7 +4826,17 @@
       const on = document.getElementById('touch-pad').classList.toggle('visible');
       document.getElementById('btn-touch').textContent = on ? '터치 패드: ON' : '터치 패드: OFF';
     });
-    document.getElementById('btn-mute').addEventListener('click', () => { audio.init(); audio.setMuted(!audio.muted); document.getElementById('btn-mute').innerHTML = audio.muted ? (ic('vol_off') + ' 음소거') : (ic('vol_on') + ' 소리'); });
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      const blocked = audio.ctx && audio.ctx.state !== 'running';
+      audio.init();
+      audio.setMuted(blocked ? false : !audio.muted);
+      if (!audio.muted) audio.tone(460,720,.19,'sine',.14);
+    });
+    function recoverAudio() {
+      if (audio.ctx && audio.ctx.state !== 'running' && !audio.muted) audio.init();
+    }
+    window.addEventListener('pointerdown',recoverAudio);
+    window.addEventListener('keydown',recoverAudio);
     document.getElementById('btn-respawn').addEventListener('click', () => { state.gameOver = false; state.hp = state.maxHp; state.o2 = state.maxO2; bodyPos.set(0, -3, 2); bodyVel.set(0,0,0); document.getElementById('over-modal').classList.add('hidden'); updateHUD(); });
     document.getElementById('btn-save-rank').addEventListener('click', () => {
       if (state.rankSaved) return;
