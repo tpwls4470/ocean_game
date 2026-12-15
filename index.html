@@ -476,6 +476,76 @@
       .tool-slot { min-width: 58px; padding: 5px 6px; }
       .hint-pill { display: none; }
     }
+    #start-modal {
+      z-index: 100; isolation: isolate; justify-content: flex-start;
+      padding: 4vh 8vw; overflow: hidden; background: #063556;
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+    }
+    #start-modal::before, #start-modal::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+    }
+    #start-modal::before {
+      background: url("./assets/reef-cover.jpg") center / cover;
+      animation: tide 24s ease-in-out alternate infinite;
+      transform-origin: 70% 40%;
+    }
+    @keyframes tide { to { transform: scale(1.045); } }
+    #start-modal::after {
+      background: linear-gradient(90deg,rgba(1,14,34,.66),transparent 66%),linear-gradient(0deg,#00132866,transparent 26%);
+    }
+
+    .dive-home { width: min(435px, 42vw); max-height: 100%; overflow: auto; scrollbar-width: none; padding: 3px; }
+    .dive-brand { display: flex; gap: 12px; align-items: center; font: 700 13px Arial,sans-serif; letter-spacing: .34em; color: #a6f5ff; }
+    .dive-brand svg { width: 34px; height: 32px; }
+    .dive-home h1 { font-size: clamp(46px,4.8vw,82px); font-weight: 900; margin: 8px 0 32px; line-height: 1.2; letter-spacing: -.065em; text-shadow: 0 4px 35px #00233f66; }
+    .dive-glass, #hud .panel, .modal-bg:not(#start-modal) .modal-card {
+      background: linear-gradient(120deg,#d7faff24,#6fc8e311 48%,#b3efff1c),rgba(2,30,54,.38);
+      backdrop-filter: blur(22px) saturate(135%); -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid #cef8ff52; box-shadow: inset 0 1px 0 #fff4,inset 0 -1px 0 #acffff1a,0 18px 60px #00173138;
+    }
+    .dive-glass { border-radius: 30px; padding: 18px; }
+    #start-modal .mode-grid { grid-template-columns: 1fr; gap: 5px !important; margin: 0 0 16px !important; }
+    #start-modal .mode-card {
+      width: 100%; display: grid; grid-template-columns: 40px 1fr 21px; column-gap: 12px;
+      text-align: left; padding: 15px 16px !important; border-radius: 17px; background: transparent;
+      border: 1px solid transparent; box-shadow: none; color: #fff; font-family: inherit; transition: background .2s;
+    }
+    #start-modal .mode-card:hover { background: #ddfaff16; }
+    #start-modal .mode-card.selected { border-color: #9afaff9c; background: linear-gradient(110deg,#35cadd45,#acffff17); box-shadow: inset 0 1px 0 #fff3; }
+    #start-modal .mode-card > svg { grid-row: 1/3; width: 29px; height: 29px; color: #bbfaff; justify-self: center; }
+    #start-modal .mode-title { margin: 0 !important; justify-content: flex-start; font-size: 18px !important; letter-spacing: -.04em; font-weight: 700; }
+    #start-modal .mode-desc { grid-column: 2; color: #d3ebf4 !important; font-size: 14px !important; line-height: 1.6 !important; }
+    #start-modal .mode-card::after { content: ""; grid-column: 3; grid-row: 1/3; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #d2faff88; }
+    #start-modal .selected::after { background: #9cffff; box-shadow: inset 0 0 0 4px #16536c,0 0 12px #72efff55; border-color: #aaffff; }
+    #btn-start { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 18px !important; border-radius: 17px; padding: 17px !important; color: #003040; border: 1px solid #daffff; background: linear-gradient(110deg,#adfff6,#63e0fa); box-shadow: inset 0 2px 5px #fff7,0 5px 25px #00ecff24; }
+    #btn-start:hover { filter: brightness(1.09); }
+    #btn-start svg { width: 21px; }
+    #save-resume-info { color: #d9fbff; font-size: 14px; text-align: center; margin-top: 14px; }
+    #btn-reset-save { color: #cde3ec; font: inherit; font-size: 13px; background: transparent; border: 0; cursor: pointer; text-decoration: underline; padding: 10px; }
+    .save-actions { text-align: center; }
+    #hud:has(#rank-box.visible) #toast-box { top: 162px; }
+    #hud .panel { background-color: #001b30a6; border-radius: 18px; backdrop-filter: blur(10px); }
+    .modal-bg:not(#start-modal) { background: #02122a65; }
+    .modal-bg:not(#start-modal) .modal-card { background-color: #031b31cf; }
+    #game-wrap:has(#start-modal:not(.hidden)) :is(#hud,#touch-pad) { visibility: hidden; }
+    @media (max-width: 850px) {
+      .dive-home { width: min(400px,100%); }
+      #start-modal { padding: 4vh 5vw; }
+    }
+    @media (max-width: 620px) {
+      #start-modal { align-items: flex-end; justify-content: center; padding: 16px 14px max(16px,env(safe-area-inset-bottom)); }
+      #start-modal::before { background-position: 65% 35%; background-size: auto 74%; background-repeat: no-repeat; background-position-y: top; }
+      #start-modal::after { background: linear-gradient(0deg,#001d38 26%,transparent 65%); }
+      .dive-home h1 { font-size: 44px; margin: 4px 0 16px; }
+      .dive-brand { font-size: 11px; }
+      .dive-glass { padding: 12px; border-radius: 24px; }
+      #start-modal .mode-card { padding: 11px 9px !important; grid-template-columns: 31px 1fr 18px; gap: 1px 10px; }
+      #start-modal .mode-title { font-size: 16px !important; }
+      #start-modal .mode-desc { font-size: 13px !important; }
+      #start-modal .mode-grid { margin-bottom: 10px !important; }
+      #btn-start { padding: 14px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) { #start-modal::before { animation: none; } }
   </style>
 </head>
 <body>
@@ -619,33 +689,34 @@
 
     <!-- Start / Mode Modal -->
     <div class="modal-bg" id="start-modal">
-      <div class="modal-card" style="text-align:center; max-width:860px;">
-        <div class="start-emblem"><svg class="ic ic-xl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5"/><path d="M13 5h6v6"/><path d="M15 9l-2 5"/></svg></div>
-        <h1 class="modal-title" style="font-size:26px; margin-bottom:6px;">심해 해루질 3D — 투명한 끝없는 바다</h1>
-        <p style="color:#d8f3ff; font-size: 16px; line-height:1.78; margin:12px 0 22px; word-break:keep-all;">
-          투명한 3D 바다에서 1인칭 작살과 투망으로 <strong>60종의 해양 생물</strong>을 사냥하세요.<br />
-          장비 강화와 수족관 육성으로 <strong>심해 보스 관문</strong>까지 돌파하는 해양 탐험 게임입니다.
-        </p>
-        <div class="mode-grid">
-          <div class="mode-card selected" data-mode="free">
-            <div class="mode-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" opacity=".55"/></svg> 자유 해루질</div>
-            <div class="mode-desc">기본 작살부터 포드·어선까지<br />장비를 키우는 메인 모드</div>
+      <section class="dive-home">
+        <div class="dive-brand"><svg viewBox="0 0 36 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 10Q10 2 18 10T34 10M2 17Q10 9 18 17T34 17M2 24Q10 16 18 24T34 24"/></svg>OCEAN DIVE</div>
+        <h1>심해 해루질</h1>
+        <div class="dive-glass">
+          <div class="mode-grid" role="group" aria-label="게임 모드">
+            <button type="button" class="mode-card selected" data-mode="free" aria-pressed="true">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" opacity=".55"/></svg>
+              <span class="mode-title">자유 해루질</span>
+              <span class="mode-desc">물고기를 모으고 장비를 강화하세요</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="ranking" aria-pressed="false">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>
+              <span class="mode-title">60초 랭킹전</span>
+              <span class="mode-desc">연속 포획으로 최고 기록에 도전하세요</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="predator" aria-pressed="false">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13c4-3.5 9-4.5 14-3l5 2-5 2.5c-5 1.5-10 .5-14-1.5Z"/><path d="M10 9.5 12.5 4l2.5 5.8"/><path d="M2 13 1 9.5v6.5"/></svg>
+              <span class="mode-title">심해 보스 사냥</span>
+              <span class="mode-desc">거대 포식자와 맞서세요</span>
+            </button>
           </div>
-          <div class="mode-card" data-mode="ranking">
-            <div class="mode-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg> 60초 랭킹전</div>
-            <div class="mode-desc">60초 연속 콤보로 최고 점수 도전<br />종료 후 랭킹 보드에 기록</div>
-          </div>
-          <div class="mode-card" data-mode="predator">
-            <div class="mode-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13c4-3.5 9-4.5 14-3l5 2-5 2.5c-5 1.5-10 .5-14-1.5Z"/><path d="M10 9.5 12.5 4l2.5 5.8"/><path d="M2 13 1 9.5v6.5"/></svg> 심해 보스 사냥</div>
-            <div class="mode-desc">고급 장비로 즉시 심해 잠수<br />거대 상어·심해 보스와 결투</div>
-          </div>
+          <button class="primary-btn" id="btn-start" type="button">입수하기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
         </div>
-        <div id="save-resume-info" style="display:none; margin:8px 0 4px; font-size: 14px; color:#6ee7b7; font-weight:700;"></div>
-        <div style="display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:6px;">
-          <button class="primary-btn" id="btn-start" type="button">선택한 모드로 바다에 입수하기</button>
-          <button class="mini-btn danger" id="btn-reset-save" type="button" style="display:none; padding:11px 14px; font-size: 14px;">저장 초기화</button>
+        <div class="save-actions">
+          <div id="save-resume-info" style="display:none"></div>
+          <button id="btn-reset-save" type="button" style="display:none">저장 초기화</button>
         </div>
-      </div>
+      </section>
     </div>
 
     <!-- Shop Modal -->
@@ -1202,7 +1273,7 @@
         vec3 to = world_pos - cam_pos;
         float dist = length(to);
         vec3 dir = to / max(dist, 0.0001);
-        vec3 keep = exp(-dist * uFogDensity * vec3(2.2, 1.0, 0.82));
+        vec3 keep = exp(-dist * uFogDensity * vec3(5.4, 3.2, 2.8));
         float haze = 1.0 - keep.g;
         return color * keep + sea_water_color(dir, uSurfaceY - cam_pos.y) * haze;
       }
@@ -1210,7 +1281,7 @@
 
     const waterU = {
       uSurfaceY: { value: 0.0 },
-      uScatterColor: { value: new THREE.Color(0.32, 0.84, 0.94) }, // Bright crystal-clear sunlit turquoise!
+      uScatterColor: { value: new THREE.Color(0.055, 0.68, 0.87) }, // Bright crystal-clear sunlit turquoise!
       uAbsorb: { value: new THREE.Vector3(0.026, 0.0085, 0.0055) }, // Much clearer and brighter down to deep water!
       uFogDensity: { value: 0.0056 }, // High transparency!
       uLookSpan: { value: 36.0 },
@@ -1362,10 +1433,10 @@
         void main(){
           if(cameraPosition.y>=uSurfaceY) discard;
           float facing=abs(dot(normalize(vWN),normalize(cameraPosition-vWP)));
-          float streak=texture2D(uNoise,vec2(vUv.x*1.6+vSeed+uTime*0.01,vUv.y*0.12+vSeed*3.0-uTime*0.014)).r;
+          float streak=texture2D(uNoise,vec2(vUv.x*2.0+vSeed+uTime*0.01,vUv.y*0.12+vSeed*3.0-uTime*0.014)).r;
           float dist=length(vWP-cameraPosition);
-          float alpha=clamp(facing*facing*smoothstep(0.28,0.76,streak)*vFade*smoothstep(0.0,0.04,vUv.y)*smoothstep(1.2,5.0,dist)*exp(-dist*uFogDensity*0.85),0.0,0.9);
-          gl_FragColor=vec4(vLit*alpha,alpha);
+          float alpha=clamp(facing*facing*smoothstep(0.28,0.76,streak)*vFade*smoothstep(0.0,0.06,vUv.y)*smoothstep(1.2,5.0,dist)*exp(-dist*uFogDensity*0.85),0.0,0.9);
+          gl_FragColor=vec4(vLit,alpha * .62);
         }
       `,
       transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
@@ -1582,6 +1653,201 @@
 
     let trawlerSweepAnim = 0, trawlerLastCaught = 0;
 
+    // Repeating reef shelves leave the central water column open for deep dives.
+    const reef = new THREE.Group();
+    scene.add(reef);
+    const reefMaterial = new THREE.ShaderMaterial({
+      uniforms: waterU,
+      vertexColors: true,
+      side: THREE.DoubleSide,
+      vertexShader: `
+        uniform float uTime;
+        varying vec3 vWorld, vNormalReef, vColorReef;
+        attribute float bend;
+        attribute vec2 anchor;
+        void main() {
+          vec4 point = modelMatrix * vec4(position, 1.0);
+          float canyon = smoothstep(14.,52.,-point.y);
+          point.xz -= (position.xz-anchor)*canyon*.36;
+          point.x += bend * sin(uTime * 1.35 + point.z * .62 + point.y * .4);
+          vWorld = point.xyz;
+          vNormalReef = normal;
+          vColorReef = color;
+          gl_Position = projectionMatrix * viewMatrix * point;
+        }`,
+      fragmentShader: WATER_INC + `
+        uniform float uTime, uLantern, uLanternRange;
+        uniform vec3 uCamDir;
+        varying vec3 vWorld, vNormalReef, vColorReef;
+        float grain(vec2 coord) {
+          vec2 cell = floor(coord);
+          vec2 t = smoothstep(vec2(0.),vec2(1.),fract(coord));
+          vec4 corners = fract(sin(dot(cell,vec2(12.9898,78.233)) + vec4(0.,12.9898,78.233,91.2228))*43758.5453);
+          return mix(mix(corners.x,corners.y,t.x),mix(corners.z,corners.w,t.x),t.y);
+        }
+        void main() {
+          vec3 ray = vWorld - cameraPosition;
+          float d = length(ray);
+          if (d > 56.0) discard;
+          float depth = max(0.0, -vWorld.y);
+          vec3 n = normalize(vNormalReef);
+          vec2 p = vWorld.xz + vWorld.y * vec2(.31, .15);
+          float light = max(0., dot(n,normalize(vec3(.35,.92,-.3))));
+          float time = uTime * .65;
+          vec2 wave = p * 2.4 + sin(p.yx * 1.9 + time);
+          float bands = abs(sin(wave.x + time) + cos(wave.y - time * .6));
+          float caustic = (1. - smoothstep(.01,.19,bands)) * exp(-depth * .047);
+          vec2 rockUV = vWorld.xz + vWorld.y * vec2(.73,.41);
+          float textureRock = grain(rockUV*1.8) + .55*grain(rockUV*8.) + .35*grain(rockUV*24.) - .95;
+          vec3 lit = vColorReef * (.42 + .72 * light + .43 * textureRock + caustic * .65);
+          float lamp = smoothstep(.72,.98,dot(normalize(ray),uCamDir)) * max(0.,1.-d/uLanternRange);
+          float luminous = smoothstep(26.,85.,depth) * smoothstep(.55,.91,vColorReef.r);
+          lit += luminous * vec3(.1,.72,.95);
+          lit *= mix(sea_light(depth),vec3(1.),.28) * (.3 + .95 * uScatterColor.g) + lamp * uLantern;
+          vec3 haze = sea_water_color(normalize(ray),-cameraPosition.y);
+          float clear = exp(-.037*d) * (1.-smoothstep(38.,56.,d));
+          gl_FragColor = vec4(mix(haze,lit,clear),1.);
+        }`
+    });
+
+    const reefPillars = [];
+    function buildReefShelf() {
+      let seed = 5831;
+      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const positions = [], colors = [], bends = [], anchors = [];
+      const rock = new THREE.IcosahedronGeometry(1, 2);
+      const plate = new THREE.IcosahedronGeometry(1, 0);
+      const blade = new THREE.PlaneGeometry(2,1,2,9).toNonIndexed();
+      const branch = new THREE.CylinderGeometry(.52, 1, 1, 5, 1, true).toNonIndexed();
+      const point = new THREE.Vector3();
+      function shape(geometry, x, y, z, w, h, length, angle, tilt, color, sway = 0) {
+        const vertices = geometry.attributes.position;
+        const rotation = new THREE.Euler(0, angle, tilt, 'YXZ');
+        const tint = new THREE.Color(color);
+        for (let i = 0; i < vertices.count; i++) {
+          point.fromBufferAttribute(vertices, i);
+          const top = point.y + .5;
+          if (geometry === rock) {
+            const erosion = 1 + .14 * Math.sin(point.x * 5 + x) * Math.cos(point.z * 6 + z);
+            point.multiplyScalar(erosion);
+          }
+          if (geometry === blade) {
+            point.x *= Math.sin(Math.PI * Math.pow(top,.75)) * .9 + .04;
+            point.x += Math.sin(top*5+angle)*top*1.3;
+            point.z += Math.sin(top*8)*.65;
+          }
+          point.set(point.x*w, point.y*h, point.z*length).applyEuler(rotation);
+          positions.push(point.x+x, point.y+y, point.z+z);
+          const pillar = reefPillars[reefPillars.length-1];
+          anchors.push(pillar.x,pillar.z);
+          colors.push(tint.r,tint.g,tint.b);
+          bends.push(top * sway);
+        }
+      }
+      function coral(x, y, z, size, angle, tilt, level, color) {
+        const dx = -Math.sin(tilt) * Math.cos(angle) * size;
+        const dz = Math.sin(tilt) * Math.sin(angle) * size;
+        const dy = Math.cos(tilt) * size;
+        shape(branch,x+dx/2,y+dy/2,z+dz/2,size*.13,size,size*.13,angle,tilt,color);
+        if (!level) return;
+        for (const side of [-1,1]) {
+          coral(x+dx,y+dy,z+dz,size*(.6+random()*.25),angle+random()*.55,
+            tilt*.6 + side*(.25+random()*.7),level-1,color);
+        }
+      }
+      const corals = [0xfe7358,0xfbb457,0xff9285,0xb273ab,0xffc492];
+      const stones = [0x335862,0x426666,0x254653,0x577976,0x397070];
+      for (const [x,y,z,radius] of [
+        [-10,-10,-8,5.4],[12,-11,-10,6.2],[-19,-5,-22,7],[19,-7,-27,8],
+        [10,-17,-26,5],[-12,-21,-19,5],[0,-11,19,6],[18,-7,13,6],[-21,-14,11,8]
+      ]) {
+        reefPillars.push({x,y,z,radius});
+        for (let j = 0; j < 5; j++) {
+          const size = radius * (1 + j*.07);
+          shape(rock,x+random()-.5,y-3.8-j*7,z,size,5.7,size*.87,random()*6,.1,stones[j]);
+        }
+        for (let j = 0; j < 12; j++) {
+          const angle = random()*6.28;
+          const offset = Math.sqrt(random()) * radius * .86;
+          const px = x + Math.cos(angle)*offset, pz = z + Math.sin(angle)*offset;
+          const py = y + 2.05 - offset*.35;
+          const size = .8 + random()*1.4;
+          shape(rock,px,py-.85,pz,size,1.22,size*.87,angle,.15,stones[j%5]);
+          if (j%3 === 0) {
+            coral(px,py,pz,.65+random()*.72,angle,.14,3,corals[j%5]);
+          } else if (j%3 === 1) {
+            for (let k=0; k<9; k++) {
+              const height = 1.1 + random()*3;
+              shape(blade,px+random()-.5,py+height*.45,pz+random()-.5,
+                .145,height,.12,random()*6,random()*.55-.28,k%2 ? 0x58984b : 0x227b60,height*.14);
+            }
+          } else {
+            for (let k=0; k<5; k++) {
+              shape(plate,px+Math.sin(k*2)*.57,py+k*.15,pz+Math.cos(k*2)*.57,
+                .65-k*.07,.13,.58,angle,.2,corals[(j+1)%5]);
+            }
+          }
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      geometry.setAttribute('anchor', new THREE.Float32BufferAttribute(anchors,2));
+      geometry.setAttribute('bend',new THREE.Float32BufferAttribute(bends,1));
+      geometry.computeVertexNormals();
+      rock.dispose();
+      plate.dispose();
+      branch.dispose();
+      blade.dispose();
+      return geometry;
+    }
+
+    const reefGeometry = buildReefShelf();
+    const reefTiles = Array.from({length:27}, () => {
+      const tile = new THREE.Mesh(reefGeometry,reefMaterial);
+      reef.add(tile);
+      return tile;
+    });
+    const reefBounds = new THREE.Box3();
+    reefGeometry.computeBoundingBox();
+    function updateReef(position) {
+      const cx = Math.round(position.x/62), cz = Math.round(position.z/62);
+      const cy = Math.max(0, Math.floor(-position.y/36));
+      let count = 0;
+      for (let x=cx-1; x<=cx+1; x++) {
+        for (let z=cz-1; z<=cz+1; z++) {
+          for (let y=Math.max(0,cy-1); y<=cy+1; y++) {
+            const tile = reefTiles[count++];
+            tile.position.set(x*62,-y*36,z*62);
+            reefBounds.copy(reefGeometry.boundingBox).translate(tile.position);
+            tile.visible = reefBounds.distanceToPoint(position) < 48;
+          }
+        }
+      }
+      for (; count<reefTiles.length; count++) reefTiles[count].visible = false;
+    }
+
+    function skirtReef(position) {
+      const x = position.x - Math.round(position.x/62)*62;
+      const z = position.z - Math.round(position.z/62)*62;
+      const canyon = 1 - .36*THREE.MathUtils.smoothstep(-position.y,14,52);
+      for (const pillar of reefPillars) {
+        const below = pillar.y + 3 - position.y;
+        if (below <= 0) continue;
+        const dx = x-pillar.x, dz = z-pillar.z;
+        const distance = Math.hypot(dx,dz);
+        const radius = pillar.radius * canyon * (1 + .26*Math.min(1,below/16)) + .65;
+        if (distance >= radius) continue;
+        if (below < 1 && distance < radius - below) {
+          position.y = pillar.y + 3;
+        } else {
+          position.x += distance ? dx*(radius/distance-1) : radius;
+          position.z += distance ? dz*(radius/distance-1) : 0;
+        }
+      }
+    }
+    updateReef(camera.position);
+
     // ==================== PROCEDURAL 3D CREATURE BUILDERS (Exact SeaGame Flow!) ====================
     function sampleTable(table, at) {
       const last = table.length - 1;
@@ -1603,14 +1869,18 @@
       quad(a, b, c, d) { this.idx.push(a, b, c, b, d, c); }
       fan(pts, n, col) { const f = this.v.length / 3; pts.forEach(p => this.pt(p[0],p[1],p[2],n[0],n[1],n[2],col[0],col[1],col[2],0,0,0,0)); for (let i = 1; i < pts.length - 1; i++) this.idx.push(f, f+i, f+i+1); }
       buildBody(length, widths, heights, rings, segs, paintFn) {
-        const first = this.v.length / 3, skin = paintFn ? 0.0 : 1.0;
+        const first = this.v.length / 3;
         for (let i = 0; i <= rings; i++) {
           const along = i / rings, w = sampleTable(widths, along), h = sampleTable(heights, along), z = (along - 0.5) * length;
           for (let k = 0; k <= segs; k++) {
             const ang = (k / segs) * Math.PI * 2, side = Math.cos(ang), up = Math.sin(ang);
-            const nx = side * h, ny = up * w, nl = Math.hypot(nx, ny) || 1;
+            const nx = side * h, ny = up * w;
+            const slopeW = (sampleTable(widths,along+.02)-sampleTable(widths,along-.02))/(length*.04);
+            const slopeH = (sampleTable(heights,along+.02)-sampleTable(heights,along-.02))/(length*.04);
+            const nz = -nx*side*slopeW - ny*up*slopeH;
+            const nl = Math.hypot(nx,ny,nz) || 1;
             const col = paintFn ? paintFn(along, up, side) : [1, 1, 1];
-            this.pt(side*w, up*h, z, nx/nl, ny/nl, 0, col[0], col[1], col[2], along, up, skin, side);
+            this.pt(side*w, up*h, z, nx/nl, ny/nl, nz/nl, col[0], col[1], col[2], along, up, 1, side);
           }
         }
         const st = segs + 1;
@@ -1627,7 +1897,7 @@
     function buildFishGeo(length, ws, hs, paintFn, finCol, tailTall) {
       const widths = [[0,0.008],[0.14,0.06],[0.38,0.09],[0.68,0.055],[0.92,0.018],[1,0.01]].map(p=>[p[0],p[1]*length*ws]);
       const heights = [[0,0.01],[0.14,0.11],[0.38,0.16],[0.68,0.10],[0.92,0.032],[1,0.02]].map(p=>[p[0],p[1]*length*hs]);
-      const b = new MeshBuilder(); b.buildBody(length, widths, heights, 8, 6, paintFn);
+      const b = new MeshBuilder(); b.buildBody(length, widths, heights, 20, 14, paintFn);
       const z = a => (a - 0.5) * length, th = (tailTall || 0.22) * length * hs, topH = sampleTable(heights, 0.45), wMid = sampleTable(widths, 0.28);
       b.fan([[0,0,z(0.92)],[0,th,z(1.16)],[0,0,z(1.05)],[0,-th,z(1.16)]], [1,0,0], finCol);
       b.fan([[0,topH*0.9,z(0.28)],[0,topH*1.55,z(0.50)],[0,topH*0.65,z(0.72)]], [1,0,0], finCol);
@@ -1946,7 +2216,7 @@
           }
         `,
         fragmentShader: WATER_INC + `
-          uniform int uSpecies; uniform float uShine, uGlow, uHit, uAmbient, uLantern, uLanternRange; uniform vec3 uLightDir, uCamDir;
+          uniform int uSpecies; uniform float uTime, uShine, uGlow, uHit, uAmbient, uLantern, uLanternRange; uniform vec3 uLightDir, uCamDir;
           varying vec3 vWP, vWN, vTint; varying vec4 vBody;
           vec3 orca_skin(float a, float u){
             float line = max(mix(-0.10,-0.52,smoothstep(0.08,0.26,a)), 0.14 - abs(a-0.68)*3.2);
@@ -1979,13 +2249,20 @@
                 base = mix(base, vec3(0.92, 0.90, 0.72), iris * 0.85);
                 base = mix(base, vec3(0.02, 0.03, 0.05), pupil);
                 // Subtle gill line & organic scale shimmer
-                float gill = exp(-pow((a - 0.25) * 32.0, 2.0)) * smoothstep(0.45, -0.35, u) * 0.22;
+                float slit = (a - .235 + .043*u*u)*95.;
+                float gill = exp(-slit*slit) * (1.-smoothstep(.38,.75,abs(u))) * .44;
+                float catchlight = length(vec2((a-.122)/.006,(u-.24)/.046));
+                base += vec3(.92)*(1.-smoothstep(.5,1.,catchlight));
                 float scales = 0.95 + 0.08 * sin(a * 95.0) * sin(u * 26.0);
                 base = base * scales * (1.0 - gill);
               }
             }
             float lit = uAmbient + (1.0-uAmbient)*clamp(dot(n,normalize(uLightDir))*0.6+0.4,0.0,1.0);
-            vec3 col = base * lit;
+            vec3 view = normalize(cameraPosition - vWP);
+            float rim = pow(1.0 - clamp(abs(dot(n,view)),0.,1.),3.);
+            float shimmer = sin(vWP.x*3.+vWP.z*2.+uTime) + cos(vWP.z*4.-uTime*.72);
+            vec3 col = base * lit * (.85 + .25*n.y + .24*exp(-7.*abs(shimmer)));
+            col += vec3(.19,.36,.43) * rim * (.6+.4*n.y);
             if(uShine > 0.0){ vec3 te=normalize(cameraPosition-vWP); col += vec3(0.85,0.96,1.0)*pow(clamp(dot(reflect(-normalize(uLightDir),n),te),0.0,1.0),6.0)*uShine; }
             vec3 lanternAdd = vec3(0.0);
             if (uLantern > 0.01) {
@@ -2025,7 +2302,7 @@
     }
 
     // ===== 1. 표층·연안 어군 (InstancedMesh — 초경량 60FPS) =====
-    addSchool({ speciesId: 'anchovy', count: 26, length: 0.34, spread: 13, cx: 4, cy: -8, cz: -14, minSpd: 1.8, maxSpd: 4.8, shine: 0.95, hp: 1,
+    addSchool({ speciesId: 'anchovy', count: 48, length: 0.34, spread: 9, cx: 3, cy: -4, cz: -10, minSpd: 1.8, maxSpd: 4.8, shine: 0.95, hp: 1,
       geo: buildFishGeo(0.34, 0.72, 0.88, (a, u) => u > 0.45 ? [0.22,0.42,0.58] : [0.78,0.88,0.94], [0.6,0.72,0.8]) });
     addSchool({ speciesId: 'gizzard', count: 9, length: 0.46, spread: 12, cx: -10, cy: -7, cz: -12, minSpd: 1.7, maxSpd: 4.4, shine: 0.9, hp: 1,
       geo: buildFishGeo(0.46, 0.75, 1.15, (a, u) => u > 0.35 ? [0.28,0.44,0.56] : [0.84,0.90,0.94], [0.68,0.76,0.82]) });
@@ -2039,9 +2316,9 @@
       geo: buildFishGeo(0.76, 0.82, 0.92, (a, u) => u > 0.2 ? [0.34,0.44,0.48] : [0.82,0.86,0.88], [0.46,0.52,0.56]) });
     addSchool({ speciesId: 'rockfish', count: 6, length: 0.68, spread: 14, cx: 20, cy: -19, cz: -18, minSpd: 1.4, maxSpd: 3.8, shine: 0.4, hp: 1,
       geo: buildFishGeo(0.68, 0.95, 1.25, (a, u) => u > -0.1 ? [0.26,0.28,0.24] : [0.58,0.60,0.54], [0.20,0.22,0.20]) });
-    addSchool({ speciesId: 'clownfish', count: 7, length: 0.42, spread: 9, cx: -12, cy: -10, cz: -10, minSpd: 1.3, maxSpd: 3.4, shine: 0.5, hp: 1,
+    addSchool({ speciesId: 'clownfish', count: 10, length: 0.42, spread: 6, cx: -3, cy: -6, cz: -4, minSpd: 1.3, maxSpd: 3.4, shine: 0.5, hp: 1,
       geo: buildFishGeo(0.42, 0.95, 1.3, a => (Math.abs(a-0.28)<0.07 || Math.abs(a-0.58)<0.07) ? [0.98,0.98,0.98] : [0.98,0.42,0.08], [0.96,0.48,0.12]) });
-    addSchool({ speciesId: 'bluetang', count: 7, length: 0.48, spread: 10, cx: 10, cy: -12, cz: -11, minSpd: 1.6, maxSpd: 4.0, shine: 0.6, hp: 1,
+    addSchool({ speciesId: 'bluetang', count: 12, length: 0.48, spread: 6, cx: 4, cy: -6, cz: -5, minSpd: 1.6, maxSpd: 4.0, shine: 0.6, hp: 1,
       geo: buildFishGeo(0.48, 0.72, 1.45, a => a > 0.82 ? [0.98,0.86,0.12] : [0.08,0.34,0.88], [0.98,0.86,0.12]) });
     addSchool({ speciesId: 'bream', count: 8, length: 0.78, spread: 14, cx: -14, cy: -16, cz: -20, minSpd: 1.6, maxSpd: 4.6, shine: 0.65, hp: 1,
       geo: buildFishGeo(0.78, 0.9, 1.35, (a, u) => u > 0.2 ? [0.88,0.28,0.34] : [0.98,0.72,0.74], [0.92,0.38,0.42]) });
@@ -2285,7 +2562,7 @@
       state.timeMode = mode;
       const su = skyDome.material.uniforms;
       if (mode === 'day') {
-        waterU.uScatterColor.value.setRGB(0.32, 0.84, 0.94);
+        waterU.uScatterColor.value.setRGB(0.055, 0.68, 0.87);
         waterU.uAbsorb.value.set(0.026, 0.0085, 0.0055);
         waterU.uFogDensity.value = 0.0056;
         waterU.uLantern.value = state.upgrades.lantern > 0 ? 0.15 + state.upgrades.lantern * 0.08 : 0.0;
@@ -2670,7 +2947,7 @@
       bodyPos.set(0, mode === 'predator' ? -46 : -5.5, 2.0); bodyVel.set(0, 0, 0);
       state.wasBelowSurface = true;
       audio.setEnvironment(-bodyPos.y, true, !document.hidden);
-      yaw = 0; pitch = -0.14; targetYaw = 0; targetPitch = -0.14;
+      yaw = 0; pitch = -0.21; targetYaw = 0; targetPitch = -0.21;
       Object.keys(toolMeshes).forEach(k => { toolMeshes[k].visible = (k === TOOLS[state.toolIdx].id); });
       ['start-modal', 'shop-modal', 'dex-modal', 'rank-modal', 'over-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
       renderHotbar(); updateHUD();
@@ -3340,7 +3617,7 @@
     window.addEventListener('keydown', e => {
       if (e.code === 'Space' && state.started && !state.paused) e.preventDefault();
       keys[e.code] = true;
-      if (!state.started) return;
+      if (!state.started || !document.getElementById('start-modal').classList.contains('hidden')) return;
       if (e.code === 'Escape') {
         const anyOpen = ['shop-modal', 'dex-modal', 'market-modal', 'aqua-modal'].some(id => !document.getElementById(id).classList.contains('hidden'));
         if (anyOpen) {
@@ -3391,7 +3668,7 @@
     canvas.addEventListener('mousedown', e => {
       if (!state.started || state.paused || state.gameOver) return;
       audio.init();
-      if (e.button === 0) { beginAction(); if (!isPointerLocked && canvas.requestPointerLock) try { canvas.requestPointerLock(); } catch (err) {} }
+      if (e.button === 0) { beginAction(); if (!isPointerLocked && canvas.requestPointerLock) try { canvas.requestPointerLock()?.catch(() => {}); } catch (err) {} }
     });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     window.addEventListener('mouseup', e => { if (e.button === 0) endAction(); });
@@ -3557,13 +3834,12 @@
       const dt = Math.min(0.05, clock.getDelta()), elapsed = clock.getElapsedTime();
       waterU.uTime.value = elapsed;
 
+      if (!document.getElementById('start-modal').classList.contains('hidden')) {
+        audio.setEnvironment(0, false, false);
+        return;
+      }
       if (!state.started || state.paused || state.gameOver) {
         audio.setEnvironment(0, false, false);
-        if (!state.started) {
-          camera.position.set(Math.sin(elapsed * 0.2) * 2.5, -5.0, 2.0 + Math.cos(elapsed * 0.2) * 2.5);
-          camera.lookAt(0, -8.5, -18.0);
-          backdropMesh.position.copy(camera.position); snowPoints.position.copy(camera.position);
-        }
         renderer.render(scene, camera); return;
       }
 
@@ -3676,6 +3952,7 @@
 
         bodyVel.lerp(_wish, 1.0 - Math.exp(-2.5 * dt));
         bodyPos.addScaledVector(bodyVel, dt);
+        skirtReef(bodyPos);
         if (bodyPos.y > 2.0) bodyPos.y = 2.0;
         if (state.gateWarnCd > 0) state.gateWarnCd -= dt;
         const activeGate = getNextDepthGate();
@@ -3729,6 +4006,7 @@
         }
       }
 
+      updateReef(bodyPos);
       camera.position.copy(bodyPos); camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; camera.rotation.z = 0;
       camera.getWorldDirection(waterU.uCamDir.value);
       state.autoSaveTimer += dt;
@@ -4066,6 +4344,7 @@
         }
         if (sw.speciesId === 'puffer') { const sc = distP < 5.5 ? 1.55 : 1.0; sw.mesh.scale.lerp(_v3.set(sc, sc, sc), Math.min(1, dt * 5)); }
         sw.turn += (Math.max(-1, Math.min(1, (pz*sw.heading.x - px*sw.heading.z)*35)) - sw.turn) * Math.min(1, dt * 4);
+        skirtReef(sw.mesh.position);
         sw.phase += (1.1 + sw.speed * 1.15) * dt;
         _v2.copy(sw.mesh.position).sub(sw.heading); sw.mesh.lookAt(_v2); sw.mesh.rotateZ(sw.turn * 0.35);
         sw.mat.uniforms.uPhase.value = sw.phase; sw.mat.uniforms.uTurn.value = sw.turn;
@@ -4104,6 +4383,7 @@
           if (spd > c.maxSpd) b.vel.multiplyScalar(c.maxSpd / spd);
           else if (spd < c.minSpd && spd > 0.001) b.vel.multiplyScalar(c.minSpd / spd);
           b.pos.addScaledVector(b.vel, dt);
+          skirtReef(b.pos);
           // Strictly keep fish schools underwater!
           if (b.pos.y > -1.4) { b.pos.y = -1.4; if (b.vel.y > 0) b.vel.y = -Math.abs(b.vel.y); }
           _dummy.position.copy(b.pos); _dummy.scale.setScalar(1);
@@ -4120,12 +4400,15 @@
 
     // ==================== UI BUTTONS ====================
     document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', () => {
-      document.querySelectorAll('.mode-card').forEach(x => x.classList.remove('selected'));
-      c.classList.add('selected'); state.selectedMode = c.getAttribute('data-mode');
+      document.querySelectorAll('.mode-card').forEach(option => {
+        option.classList.toggle('selected', option === c);
+        option.setAttribute('aria-pressed', String(option === c));
+      });
+      state.selectedMode = c.getAttribute('data-mode');
     }));
     document.getElementById('btn-start').addEventListener('click', () => {
       startMode(state.selectedMode); lastMX = null; lastMY = null;
-      if (canvas.requestPointerLock) try { canvas.requestPointerLock(); } catch (e) {}
+      if (canvas.requestPointerLock) try { canvas.requestPointerLock()?.catch(() => {}); } catch (e) {}
     });
     document.getElementById('esc-hint').addEventListener('click', () => { if (state.started) toggleModal('pause-modal'); });
     document.addEventListener('visibilitychange', () => {
@@ -4134,7 +4417,7 @@
     document.getElementById('btn-resume-pause').addEventListener('click', () => {
       audio.init();
       document.getElementById('pause-modal').classList.add('hidden'); state.paused = false;
-      if (canvas.requestPointerLock) try { canvas.requestPointerLock(); } catch (e) {}
+      if (canvas.requestPointerLock) try { canvas.requestPointerLock()?.catch(() => {}); } catch (e) {}
     });
     document.getElementById('btn-pause-shop').addEventListener('click', () => toggleModal('shop-modal'));
     document.getElementById('btn-pause-dex').addEventListener('click', () => toggleModal('dex-modal'));
@@ -4266,7 +4549,7 @@
       if (sv) {
         const col = Object.keys(DEX_INFO).filter(k => DEX_INFO[k].cat !== 'protected' && sv.caught && sv.caught[k] > 0).length;
         const el = document.getElementById('save-resume-info');
-        el.textContent = '자동 저장 데이터 발견 · Lv.' + (sv.level || 1) + ' · ' + (sv.gold || 0).toLocaleString() + 'G · 도감 ' + col + '/42종 · 팔루다리움 ' + ((sv.paludarium || []).length) + '마리 (자유 모드 시작 시 이어하기)';
+        el.textContent = '자유 해루질 이어하기 · Lv.' + (sv.level || 1) + ' · ' + (sv.gold || 0).toLocaleString() + 'G · 도감 ' + col + '종';
         el.style.display = 'block';
         document.getElementById('btn-reset-save').style.display = 'inline-block';
       }
