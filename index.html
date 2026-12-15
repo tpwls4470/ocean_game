@@ -983,26 +983,113 @@
 
     // ==================== AUDIO ENGINE ====================
     class SoundEngine {
-      constructor() { this.ctx = null; this.muted = false; this.started = false; this.rumbleGain = null; this.rumbleFilter = null; }
-      init() {
-        if (this.started) return;
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AC(); this.started = true;
-          const len = this.ctx.sampleRate * 2, buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.34;
-          const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-          this.rumbleFilter = this.ctx.createBiquadFilter(); this.rumbleFilter.type = 'lowpass'; this.rumbleFilter.frequency.value = 180;
-          this.rumbleGain = this.ctx.createGain(); this.rumbleGain.gain.value = this.muted ? 0 : 0.14;
-          src.connect(this.rumbleFilter); this.rumbleFilter.connect(this.rumbleGain); this.rumbleGain.connect(this.ctx.destination);
-          src.start();
-        } catch (e) {}
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.underwaterLoaded = false;
+        this.active = false;
+        this.submerged = false;
+        this.depth = 0;
+        this.filterFrequency = 0;
       }
-      setDepth(depth, above) { if (this.rumbleFilter && this.ctx) this.rumbleFilter.frequency.setTargetAtTime(above ? 720 : Math.max(55, 195 - depth * 0.45), this.ctx.currentTime, 0.2); }
-      setMuted(m) { this.muted = m; if (this.rumbleGain && this.ctx) this.rumbleGain.gain.setTargetAtTime(m ? 0 : 0.14, this.ctx.currentTime, 0.1); }
+
+      init() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!this.ctx) {
+          try {
+            this.ctx = new AudioContext();
+          } catch {
+            return;
+          }
+          this.setupAmbience();
+        }
+        if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+      }
+
+      setupAmbience() {
+        const ctx = this.ctx;
+        this.ambienceGain = ctx.createGain();
+        this.ambienceGain.gain.value = this.muted ? 0 : 1;
+        this.ambienceGain.connect(ctx.destination);
+
+        const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * 0.34;
+        const rumble = ctx.createBufferSource();
+        rumble.buffer = buffer;
+        rumble.loop = true;
+        this.rumbleFilter = ctx.createBiquadFilter();
+        this.rumbleFilter.type = 'lowpass';
+        this.rumbleGain = ctx.createGain();
+        this.rumbleGain.gain.value = 0;
+        rumble.connect(this.rumbleFilter);
+        this.rumbleFilter.connect(this.rumbleGain);
+        this.rumbleGain.connect(this.ambienceGain);
+        rumble.start();
+
+        this.waterFilter = ctx.createBiquadFilter();
+        this.waterFilter.type = 'lowpass';
+        this.waterGain = ctx.createGain();
+        this.waterGain.gain.value = 0;
+        this.waterFilter.connect(this.waterGain);
+        this.waterGain.connect(this.ambienceGain);
+        this.setEnvironment(this.depth, this.submerged, this.active);
+        this.updateAmbienceLevels();
+        this.loadUnderwaterAmbience();
+      }
+
+      async loadUnderwaterAmbience() {
+        try {
+          // SFXMint, Surface Bubble Underwater Ambience 01 (CC0 1.0).
+          // https://sfxmint.com/sounds/underwater-ambience-01
+          const response = await fetch('./assets/audio/underwater-ambience.wav');
+          if (!response.ok) return;
+          const buffer = await this.ctx.decodeAudioData(await response.arrayBuffer());
+          const source = this.ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          source.connect(this.waterFilter);
+          source.start();
+          this.underwaterLoaded = true;
+          this.updateAmbienceLevels();
+        } catch {
+          // Keep the synthesized ambience if the bundled loop cannot be loaded.
+        }
+      }
+
+      setEnvironment(depth, submerged, active) {
+        if (this.active !== active || this.submerged !== submerged) {
+          this.active = active;
+          this.submerged = submerged;
+          if (this.ambienceGain) this.updateAmbienceLevels();
+        }
+        this.depth = depth;
+        if (!this.waterFilter) return;
+        const cutoff = Math.round(Math.max(550, 3900 / (1 + depth / 55)) / 50) * 50;
+        const rumbleCutoff = submerged ? 240 : 720;
+        if (cutoff === this.filterFrequency && rumbleCutoff === this.rumbleFrequency) return;
+        this.filterFrequency = cutoff;
+        this.rumbleFrequency = rumbleCutoff;
+        const now = this.ctx.currentTime;
+        this.waterFilter.frequency.setTargetAtTime(cutoff, now, 0.2);
+        this.rumbleFilter.frequency.setTargetAtTime(rumbleCutoff, now, 0.2);
+      }
+
+      updateAmbienceLevels() {
+        const now = this.ctx.currentTime;
+        const waterLevel = this.active && this.submerged && this.underwaterLoaded ? 1.1 : 0;
+        const rumbleLevel = this.active ? (this.submerged ? (this.underwaterLoaded ? 0 : 0.25) : 0.14) : 0;
+        this.waterGain.gain.setTargetAtTime(waterLevel, now, 0.12);
+        this.rumbleGain.gain.setTargetAtTime(rumbleLevel, now, 0.12);
+      }
+
+      setMuted(muted) {
+        this.muted = muted;
+        if (this.ambienceGain) this.ambienceGain.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, 0.04);
+      }
       tone(f1, f2, dur, type, vol) {
         if (this.muted || !this.ctx) return;
-        if (this.ctx.state === 'suspended') this.ctx.resume();
         const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
         osc.type = type || 'sine'; osc.frequency.setValueAtTime(f1, now); osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
         g.gain.setValueAtTime(vol || 0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
@@ -2550,6 +2637,7 @@
 
     // ==================== MODES, SHOP, DEX, RANKING ====================
     function startMode(mode) {
+      audio.init();
       state.mode = mode; state.started = true; state.paused = false; state.gameOver = false;
       state.score = 0; state.gold = 0; state.level = 1; state.hp = 100; state.totalCaught = 0;
       state.combo = 0; state.comboTimer = 0; state.rankTime = 60.0; state.rankSaved = false;
@@ -2580,6 +2668,8 @@
       state.maxO2 = getEffectiveMaxO2(); state.o2 = state.maxO2; state.maxHp = getEffectiveMaxHp(); state.hp = state.maxHp;
       setTrawler(false);
       bodyPos.set(0, mode === 'predator' ? -46 : -5.5, 2.0); bodyVel.set(0, 0, 0);
+      state.wasBelowSurface = true;
+      audio.setEnvironment(-bodyPos.y, true, !document.hidden);
       yaw = 0; pitch = -0.14; targetYaw = 0; targetPitch = -0.14;
       Object.keys(toolMeshes).forEach(k => { toolMeshes[k].visible = (k === TOOLS[state.toolIdx].id); });
       ['start-modal', 'shop-modal', 'dex-modal', 'rank-modal', 'over-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -3468,6 +3558,7 @@
       waterU.uTime.value = elapsed;
 
       if (!state.started || state.paused || state.gameOver) {
+        audio.setEnvironment(0, false, false);
         if (!state.started) {
           camera.position.set(Math.sin(elapsed * 0.2) * 2.5, -5.0, 2.0 + Math.cos(elapsed * 0.2) * 2.5);
           camera.lookAt(0, -8.5, -18.0);
@@ -3675,7 +3766,7 @@
       snowPoints.position.set(bodyPos.x, bodyPos.y + ((elapsed * 0.25) % 2.4), bodyPos.z);
 
       const depth = Math.max(0, -bodyPos.y);
-      audio.setDepth(depth, isAbove);
+      audio.setEnvironment(depth, !isAbove && !state.trawlerMode, !document.hidden);
       // Auto deep-sea headlamp & Pod high-power searchlight so deep sea is ALWAYS bright & visible!
       const baseLantern = state.timeMode === 'night' ? (1.15 + state.upgrades.lantern * 0.32) : (state.timeMode === 'sunset' ? 0.25 : 0.0);
       const deepAuto = depth > 35 ? Math.min(1.45, (depth - 35) * 0.015 + state.upgrades.lantern * 0.22) : 0.0;
@@ -4033,11 +4124,15 @@
       c.classList.add('selected'); state.selectedMode = c.getAttribute('data-mode');
     }));
     document.getElementById('btn-start').addEventListener('click', () => {
-      audio.init(); startMode(state.selectedMode); lastMX = null; lastMY = null;
+      startMode(state.selectedMode); lastMX = null; lastMY = null;
       if (canvas.requestPointerLock) try { canvas.requestPointerLock(); } catch (e) {}
     });
     document.getElementById('esc-hint').addEventListener('click', () => { if (state.started) toggleModal('pause-modal'); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) audio.setEnvironment(0, false, false);
+    });
     document.getElementById('btn-resume-pause').addEventListener('click', () => {
+      audio.init();
       document.getElementById('pause-modal').classList.add('hidden'); state.paused = false;
       if (canvas.requestPointerLock) try { canvas.requestPointerLock(); } catch (e) {}
     });
