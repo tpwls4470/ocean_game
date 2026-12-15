@@ -485,7 +485,7 @@
       content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
     }
     #start-modal::before {
-      background: url("./assets/reef-cover.jpg") center / cover;
+      background: url("./assets/deep-reef.jpg") center / cover;
       animation: tide 24s ease-in-out alternate infinite;
       transform-origin: 70% 40%;
     }
@@ -546,6 +546,12 @@
       #btn-start { padding: 14px !important; }
     }
     @media (prefers-reduced-motion: reduce) { #start-modal::before { animation: none; } }
+    .dive-glass { background:linear-gradient(155deg,#c8faff4d,#408faa25 32%,#09273e7d 65%,#a1efff39); border:1px solid #d5fdff99; backdrop-filter:blur(18px) saturate(155%); box-shadow:inset 0 1px 2px #ecffffcb,inset 0 -2px 16px #a0edff35,0 20px 65px #00101c8a; }
+    #start-modal .mode-card.selected { background:linear-gradient(120deg,#b3f5ff41,#43829d29); }
+    .hint-pill { display:flex; flex-wrap:wrap; justify-content:center; gap:7px 14px; padding:8px 14px; border-radius:12px; font-size:13px; }
+    .hint-pill span { white-space:nowrap; }
+    .hint-pill kbd { padding:2px 5px; margin-right:5px; font:700 12px system-ui; color:#e4ffff; border:1px solid #83bbca88; border-radius:4px; background:#255165; }
+    @media (max-width:640px), (pointer:coarse) { .hint-pill { display:none; } }
   </style>
 </head>
 <body>
@@ -665,7 +671,9 @@
         <div id="trawler-banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l2 4h14l2-4H3Z"/><path d="M6 16V9h7l3 7"/><path d="M10 9V5h2"/></svg> 대형어선 싹쓸이 모드 — W/S 항해 · A/D 조타 · 클릭으로 초대형 그물 투하!</div>
         <div class="panel hotbar" id="hotbar"></div>
         <div class="hint-pill">
-          WASD 수영 · Space 대쉬 · E 상승 / C 심해 하강 · 좌클릭 작살(꾹 투척) · M 수산시장 · K 팔루다리움 · B 상점·강화 · L 도감 · N 낮/노을/밤 · V 소리
+          <span><kbd>WASD</kbd>이동</span><span><kbd>E / C</kbd>상승·하강</span>
+          <span><kbd>Space</kbd>대시</span><span><kbd>클릭</kbd>도구 사용</span>
+          <span><kbd>1–6</kbd>도구 선택</span><span><kbd>Esc</kbd>메뉴</span>
         </div>
       </div>
     </div>
@@ -1057,7 +1065,6 @@
       constructor() {
         this.ctx = null;
         this.muted = false;
-        this.underwaterLoaded = false;
         this.active = false;
         this.submerged = false;
         this.depth = 0;
@@ -1123,34 +1130,9 @@
         this.rumbleGain.connect(this.ambienceGain);
         rumble.start();
 
-        this.waterFilter = ctx.createBiquadFilter();
-        this.waterFilter.type = 'lowpass';
-        this.waterGain = ctx.createGain();
-        this.waterGain.gain.value = 0;
-        this.waterFilter.connect(this.waterGain);
-        this.waterGain.connect(this.ambienceGain);
         this.setEnvironment(this.depth, this.submerged, this.active);
         this.updateAmbienceLevels();
-        this.loadUnderwaterAmbience();
-      }
 
-      async loadUnderwaterAmbience() {
-        try {
-          // SFXMint, Surface Bubble Underwater Ambience 01 (CC0 1.0).
-          // https://sfxmint.com/sounds/underwater-ambience-01
-          const response = await fetch('./assets/audio/underwater-ambience.wav');
-          if (!response.ok) return;
-          const buffer = await this.ctx.decodeAudioData(await response.arrayBuffer());
-          const source = this.ctx.createBufferSource();
-          source.buffer = buffer;
-          source.loop = true;
-          source.connect(this.waterFilter);
-          source.start();
-          this.underwaterLoaded = true;
-          this.updateAmbienceLevels();
-        } catch {
-          // Keep the synthesized ambience if the bundled loop cannot be loaded.
-        }
       }
 
       setEnvironment(depth, submerged, active) {
@@ -1160,23 +1142,20 @@
           if (this.ambienceGain) this.updateAmbienceLevels();
         }
         this.depth = depth;
-        if (!this.waterFilter) return;
-        const cutoff = Math.round(Math.max(550, 3900 / (1 + depth / 55)) / 50) * 50;
-        const rumbleCutoff = submerged ? 240 : 720;
+        if (!this.rumbleFilter) return;
+        const cutoff = Math.round(Math.max(115, 390 / (1 + depth / 55)) / 10) * 10;
+        const rumbleCutoff = submerged ? cutoff : 720;
         if (cutoff === this.filterFrequency && rumbleCutoff === this.rumbleFrequency) return;
         this.filterFrequency = cutoff;
         this.rumbleFrequency = rumbleCutoff;
         const now = this.ctx.currentTime;
-        this.waterFilter.frequency.setTargetAtTime(cutoff, now, 0.2);
         this.rumbleFilter.frequency.setTargetAtTime(rumbleCutoff, now, 0.2);
       }
 
       updateAmbienceLevels() {
         const now = this.ctx.currentTime;
-        const waterLevel = this.active && this.submerged && this.underwaterLoaded ? 2.05 : 0;
-        const rumbleLevel = this.active ? (this.submerged ? (this.underwaterLoaded ? .35 : 1.15) : .6) : 0;
+        const rumbleLevel = this.active ? (this.submerged ? 2.4 : .6) : 0;
         this.effects.gain.setTargetAtTime(this.active ? 1 : 0, now, .022);
-        this.waterGain.gain.setTargetAtTime(waterLevel, now, 0.12);
         this.rumbleGain.gain.setTargetAtTime(rumbleLevel, now, 0.12);
       }
 
@@ -1192,8 +1171,14 @@
         g.gain.setValueAtTime(vol || 0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(g); g.connect(this.master); osc.start(now); osc.stop(now + dur);
       }
-      playHarpoon(r, gun) { const p = 1 + (r || 0) * 0.65; this.tone((gun ? 520 : 320) * p, gun ? 110 : 85, 0.2, gun ? 'square' : 'sawtooth', 0.14); }
-      playNet(big) { this.tone(big ? 180 : 240, big ? 620 : 480, 0.24, 'sine', 0.14); }
+      playHarpoon(charge, gun) {
+        this.pulse('water',gun ? 1030 : 760,180,.26,1.42+charge*.28,0,0,.008);
+        this.pulse('sine',125,48,.16,.17,0,0,.004);
+      }
+      playNet(big) {
+        this.pulse('water',big ? 390 : 680,155,big ? .84 : .5,1.5,0,0,.065);
+        this.bubbles(big ? 9 : 4,.026);
+      }
       playCatch() { this.tone(523.25, 783.99, 0.14, 'sine', 0.16); setTimeout(() => this.tone(783.99, 1046.5, 0.18, 'sine', 0.14), 85); }
       refreshControl() {
         const button = document.getElementById('btn-mute');
@@ -1271,6 +1256,11 @@
           this.nextSurf = now + 1.65 + Math.random();
           this.pulse('water',580,1850,3.4,.59,0,0,.85);
         }
+        if (dash && !this.wasDashing) {
+          this.pulse('water',460,105,.67,2.1,0,0,.075);
+          this.bubbles(10,.045);
+        }
+        this.wasDashing = dash;
         if (swimming && !boat && now >= this.nextStroke) {
           this.nextStroke = now + (dash ? .36 : .68);
           this.strokeSide = this.strokeSide === .36 ? -.36 : .36;
@@ -1282,7 +1272,7 @@
         if (!this.submerged) return;
         if (now >= this.nextBubbles) {
           this.nextBubbles = now + 3.6 + Math.random()*2;
-          this.bubbles(6,.029);
+          this.bubbles(3,.021);
         }
         if (now < this.nextWildlife) return;
         this.nextWildlife = now + .24;
@@ -1320,8 +1310,8 @@
           this.nextSchool = now + .9 + Math.random()*1.4;
           const side = pan(fish,fishRange);
           const level = .5*(1-fishRange/10);
-          this.pulse('water',1550,420,.48,level,side,0,.085);
-          this.pulse('water',860,260,.41,level*.8,side,.15,.04);
+          this.pulse('water',480,145,.68,level*1.45,side,0,.16);
+          this.pulse('sine',110,57,.29,level*.17,side,.13,.09);
         }
         if (large && now >= this.nextPass) {
           this.nextPass = now + 3.5;
@@ -1582,116 +1572,6 @@
     }));
     scene.add(waterSurfaceMesh);
 
-    // Distant scenery follows the horizon, with slow parallax as the diver moves.
-    const coast = new THREE.Group();
-    const beacon = new THREE.MeshBasicMaterial({color:0xffefac});
-    coast.visible = false;
-    scene.add(coast);
-    function createCoast() {
-      const terrain = new THREE.BufferGeometry();
-      const positions = [], colors = [], indices = [];
-      let seed = 9249;
-      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-      const trees = [];
-      const segments = 84, rings = 25;
-      function island(x,z,width,height,phase) {
-        const first = positions.length/3;
-        for (let ring=0; ring<=rings; ring++) {
-          const r = ring/rings;
-          for (let j=0; j<segments; j++) {
-            const angle = j/segments * Math.PI * 2;
-            const radius = r*(1+.11*Math.sin(angle*3+phase)+.065*Math.sin(angle*7));
-            const u = radius*Math.cos(angle), v = radius*Math.sin(angle);
-            const ridge = .86+.16*Math.sin(u*8+phase)+.14*Math.cos(v*9+u*4)+.065*Math.sin(u*21-v*10);
-            const h = height*Math.pow(1-r,1.32)*ridge + r*(random()-.5)*1.15 - .85;
-            const px = x+width*u, pz = z+width*.73*v;
-            positions.push(px,h,pz);
-            const tint = new THREE.Color(h<.95 ? 0xd9c390 : h<2.8 ? 0x716e58 : 0x375d47);
-            tint.multiplyScalar(.82+random()*.27);
-            colors.push(tint.r,tint.g,tint.b);
-            if (ring && h>2.5 && random()<.3) trees.push([px,h,pz]);
-            if (!ring) continue;
-            const a = first+ring*segments+j, b = first+ring*segments+(j+1)%segments;
-            indices.push(a-segments,b-segments,a,a,b-segments,b);
-          }
-        }
-      }
-      for (const args of [
-        [-87,-155,65,35,1],[-47,-147,33,18,3],[-114,-135,41,20,2],
-        [84,-137,46,15,3],[121,-159,40,26,4],[55,-136,20,7,5],
-        [-202,-42,69,48,3],[150,55,48,32,1],[96,173,71,26,6],
-        [-48,153,48,32,3],[-106,191,58,46,1],[-128,75,36,16,5]
-      ]) island(...args);
-      terrain.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-      terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-      terrain.setIndex(indices);
-      terrain.computeVertexNormals();
-      const land = new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
-      coast.add(land);
-      const forest = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
-        new THREE.MeshLambertMaterial(),trees.length);
-      const dummy = new THREE.Object3D();
-      trees.forEach(([x,y,z],i) => {
-        const radius = .68 + random()*1.42;
-        dummy.position.set(x,y+.4,z);
-        dummy.scale.set(radius,radius*(.95+random()),radius);
-        dummy.rotation.y = random()*6;
-        dummy.updateMatrix();
-        forest.setMatrixAt(i,dummy.matrix);
-        forest.setColorAt(i,new THREE.Color().setHSL(.36+random()*.08,.34,.18+random()*.14));
-      });
-      coast.add(forest);
-      const white = new THREE.MeshLambertMaterial({color:0xfff4db});
-      const red = new THREE.MeshLambertMaterial({color:0xcf402d});
-      const dark = new THREE.MeshLambertMaterial({color:0x243746});
-      function part(parent,geometry,material,x,y,z) {
-        const mesh = new THREE.Mesh(geometry,material);
-        mesh.position.set(x,y,z);
-        parent.add(mesh);
-        return mesh;
-      }
-      const lighthouse = new THREE.Group();
-      lighthouse.position.set(53,0,-136);
-      coast.add(lighthouse);
-      function tower(top,bottom,h,y,material) {
-        part(lighthouse,new THREE.CylinderGeometry(top,bottom,h,18),material,0,y,0);
-      }
-      tower(2.35,3.8,10,5,white);
-      tower(2,2.36,4,12,red);
-      tower(1.72,2,4,16,white);
-      tower(2.55,2.45,.65,18.1,dark);
-      tower(1.42,1.42,2.6,19.6,beacon);
-      tower(.12,2.18,1.8,21.8,red);
-      tower(.08,.1,2,23,dark);
-      for (let i=0;i<6;i++) {
-        const a = Math.PI*i/3;
-        part(lighthouse,new THREE.CylinderGeometry(.09,.09,2.7,5),dark,1.42*Math.sin(a),19.6,1.42*Math.cos(a));
-      }
-      part(lighthouse,new THREE.BoxGeometry(7,4,5),white,4,5,0);
-      part(lighthouse,new THREE.ConeGeometry(5.2,2.4,4),red,4,8,0).rotation.y = Math.PI/4;
-      const boat = new THREE.Group();
-      coast.add(boat);
-      part(boat,new THREE.CylinderGeometry(4.6,3.1,1.6,10),dark,0,.25,0).scale.z=.38;
-      part(boat,new THREE.CylinderGeometry(.07,.1,11,6),dark,0,6,0);
-      const sails = new THREE.BufferGeometry();
-      sails.setAttribute('position',new THREE.Float32BufferAttribute([
-        -.23,11,0, -4.6,2,0, -.23,2,0, .23,9,0, .23,2,0, 3.5,2.2,0
-      ],3));
-      sails.computeVertexNormals();
-      part(boat,sails,new THREE.MeshLambertMaterial({color:0xfff4d8,emissive:0x605645,side:THREE.DoubleSide}),0,0,0);
-      const materials = new Set();
-      coast.traverse(object => {
-        if (object.material && object.material !== beacon) materials.add(object.material);
-      });
-      for (const material of materials) {
-        const dayColor = material.color.clone();
-        material.userData.dayColor = dayColor;
-      }
-      coast.userData.materials = materials;
-      return boat;
-    }
-    const sailboat = createCoast();
-
     // Sunlit volumetric god-rays
     const raysMat = new THREE.ShaderMaterial({
       uniforms: { uSurfaceY: waterU.uSurfaceY, uScatterColor: waterU.uScatterColor, uAbsorb: waterU.uAbsorb, uFogDensity: waterU.uFogDensity, uLookSpan: waterU.uLookSpan, uNoise: { value: noiseTex }, uTime: waterU.uTime },
@@ -1766,9 +1646,9 @@
     function buildHarpoonMesh(isGun) {
       const g = new THREE.Group();
       if (!isGun) {
-        const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.03, 1.5, 7), new THREE.MeshLambertMaterial({ color: 0x92400e }));
+        const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.026, 1.5, 12), new THREE.MeshLambertMaterial({ color: 0x303b3c }));
         sh.rotation.x = Math.PI / 2; sh.position.z = -0.35; g.add(sh);
-        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.3, 6), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.24, 12), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
         tip.rotation.x = -Math.PI / 2; tip.position.z = -1.2; g.add(tip);
       } else {
         const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.1, 1.35), new THREE.MeshLambertMaterial({ color: 0x0f172a })); body.position.z = -0.35; g.add(body);
@@ -1790,7 +1670,7 @@
       h.rotation.x = Math.PI / 2; h.position.z = -0.2; g.add(h);
       const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.28 * sc, 0.026, 6, 16), new THREE.MeshLambertMaterial({ color: isGold ? 0xfbbf24 : 0xe2e8f0 }));
       hoop.position.z = -0.95; hoop.rotation.x = Math.PI / 2.2; g.add(hoop);
-      const bag = new THREE.Mesh(new THREE.ConeGeometry(0.27 * sc, 0.56 * sc, 10, 1, true), new THREE.MeshBasicMaterial({ color: isGold ? 0xfef08a : 0x7dd3fc, wireframe: true, transparent: true, opacity: 0.78 }));
+      const bag = new THREE.Mesh(new THREE.CylinderGeometry(.035*sc,.27*sc,.56*sc,24,10,true), new THREE.MeshBasicMaterial({ color: isGold ? 0x9a8b65 : 0x8aab9c, wireframe: true, transparent: true, opacity: .7 }));
       bag.position.set(0, -0.25 * sc, -0.95); bag.rotation.x = Math.PI; g.add(bag);
       return g;
     }
@@ -1878,33 +1758,23 @@
     });
     const giantNetGroup = new THREE.Group();
     const giantNetMesh = new THREE.Mesh(
-      new THREE.ConeGeometry(10.5, 24, 16, 4, true),
-      new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true, transparent: true, opacity: 0.88 })
+      new THREE.CylinderGeometry(1.8,10.5,24,36,15,true),
+      new THREE.MeshBasicMaterial({ color: 0x758274, wireframe: true, transparent: true, opacity: 0.61 })
     );
     giantNetMesh.rotation.x = Math.PI / 2;
     const giantNetFill = new THREE.Mesh(
       new THREE.ConeGeometry(10.2, 23.5, 14, 2, true),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0x688575, transparent: true, opacity: 0.075, side: THREE.DoubleSide, depthWrite: false })
     );
     giantNetFill.rotation.x = Math.PI / 2;
     const giantNetMouth = new THREE.Mesh(
       new THREE.TorusGeometry(10.5, 0.38, 8, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+      new THREE.MeshBasicMaterial({ color: 0x707c73 })
     );
     giantNetMouth.position.set(0, 0, 11.8);
     // Visible flashing caught-fish cluster inside the net's cod-end when hoisting!
     const trawlCatchGroup = new THREE.Group();
     trawlCatchGroup.position.set(0, 0, -6.5);
-    for (let i = 0; i < 14; i++) {
-      const fm = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.75 + (i % 3) * 0.28, 0),
-        new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfde047 : (i % 2 === 0 ? 0x7dd3fc : 0xfb7185) })
-      );
-      fm.scale.set(0.6, 0.8, 1.8);
-      fm.position.set((Math.random()-0.5)*5.5, (Math.random()-0.5)*3.5, (Math.random()-0.5)*7.0);
-      trawlCatchGroup.add(fm);
-    }
-    trawlCatchGroup.visible = false;
     giantNetGroup.add(giantNetMesh, giantNetFill, giantNetMouth, trawlCatchGroup);
     giantNetGroup.position.set(0, -1.5, -24);
     giantNetGroup.visible = false;
@@ -1926,7 +1796,8 @@
     trawlCables.visible = false;
     trawlerGroup.add(trawlCables);
 
-    let trawlerSweepAnim = 0, trawlerLastCaught = 0;
+    let trawlerSweepAnim = 0, trawlerLastCaught = 0, trawlBest = null;
+    const trawlMouthWorld = new THREE.Vector3();
 
     // Repeating reef shelves leave the central water column open for deep dives.
     const reef = new THREE.Group();
@@ -1987,7 +1858,7 @@
 
     const reefPillars = [];
     function buildReefShelf() {
-      let seed = 5831;
+      let seed = 5831 + reefPillars.length*1117;
       const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
       const positions = [], colors = [], bends = [], anchors = [];
       const rock = new THREE.IcosahedronGeometry(1, 2);
@@ -2038,28 +1909,30 @@
       ]) {
         reefPillars.push({x,y,z,radius});
         for (let j = 0; j < 5; j++) {
-          const size = radius * (1 + j*.07);
-          shape(rock,x+random()-.5,y-3.8-j*7,z,size,5.7,size*.87,random()*6,.1,stones[j]);
+          const size = radius * (.67 + random()*.35 + j*.05);
+          shape(rock,x+(random()-.5)*2.9,y-3.8-j*6,z+(random()-.5)*3.8,size,5.2+random()*2.3,size*(.56+random()*.45),random()*6,(random()-.5)*.48,stones[j]);
         }
-        for (let j = 0; j < 12; j++) {
+        const colonies = 4 + Math.floor(random()*11);
+        for (let j = 0; j < colonies; j++) {
           const angle = random()*6.28;
-          const offset = Math.sqrt(random()) * radius * .86;
+          const offset = Math.sqrt(random()) * radius * .57;
           const px = x + Math.cos(angle)*offset, pz = z + Math.sin(angle)*offset;
-          const py = y + 2.05 - offset*.35;
+          const py = y + .15 - offset*.40;
           const size = .8 + random()*1.4;
           shape(rock,px,py-.85,pz,size,1.22,size*.87,angle,.15,stones[j%5]);
-          if (j%3 === 0) {
-            coral(px,py,pz,.65+random()*.72,angle,.14,3,corals[j%5]);
-          } else if (j%3 === 1) {
+          const colony = random();
+          if (colony < .27) {
+            coral(px,py,pz,.35+random()*1.45,angle,(random()-.5)*.55,1+Math.floor(random()*3),corals[j%5]);
+          } else if (colony < .56) {
             for (let k=0; k<9; k++) {
-              const height = 1.1 + random()*3;
+              const height = .9 + Math.pow(random(),1.6)*5.6;
               shape(blade,px+random()-.5,py+height*.45,pz+random()-.5,
                 .145,height,.12,random()*6,random()*.55-.28,k%2 ? 0x58984b : 0x227b60,height*.14);
             }
           } else {
             for (let k=0; k<5; k++) {
               shape(plate,px+Math.sin(k*2)*.57,py+k*.15,pz+Math.cos(k*2)*.57,
-                .65-k*.07,.13,.58,angle,.2,corals[(j+1)%5]);
+                .95-k*.095,.09+random()*.09,.46+random()*.37,angle,(random()-.5)*.55,corals[(j+1)%5]);
             }
           }
         }
@@ -2078,6 +1951,8 @@
     }
 
     const reefGeometry = buildReefShelf();
+    const alternateReef = buildReefShelf();
+    reefPillars.length /= 2;
     const reefTiles = Array.from({length:27}, () => {
       const tile = new THREE.Mesh(reefGeometry,reefMaterial);
       reef.add(tile);
@@ -2085,6 +1960,7 @@
     });
     const reefBounds = new THREE.Box3();
     reefGeometry.computeBoundingBox();
+    alternateReef.computeBoundingBox();
     function updateReef(position) {
       const cx = Math.round(position.x/62), cz = Math.round(position.z/62);
       const cy = Math.max(0, Math.floor(-position.y/36));
@@ -2093,8 +1969,9 @@
         for (let z=cz-1; z<=cz+1; z++) {
           for (let y=Math.max(0,cy-1); y<=cy+1; y++) {
             const tile = reefTiles[count++];
+            tile.geometry = ((x+z+y)&1) ? alternateReef : reefGeometry;
             tile.position.set(x*62,-y*36,z*62);
-            reefBounds.copy(reefGeometry.boundingBox).translate(tile.position);
+            reefBounds.copy(tile.geometry.boundingBox).translate(tile.position);
             tile.visible = reefBounds.distanceToPoint(position) < 48;
           }
         }
@@ -2172,7 +2049,7 @@
     function buildFishGeo(length, ws, hs, paintFn, finCol, tailTall) {
       const widths = [[0,0.008],[0.14,0.06],[0.38,0.09],[0.68,0.055],[0.92,0.018],[1,0.01]].map(p=>[p[0],p[1]*length*ws]);
       const heights = [[0,0.01],[0.14,0.11],[0.38,0.16],[0.68,0.10],[0.92,0.032],[1,0.02]].map(p=>[p[0],p[1]*length*hs]);
-      const b = new MeshBuilder(); b.buildBody(length, widths, heights, 20, 14, paintFn);
+      const b = new MeshBuilder(); b.buildBody(length, widths, heights, 24, 18, paintFn);
       const z = a => (a - 0.5) * length, th = (tailTall || 0.22) * length * hs, topH = sampleTable(heights, 0.45), wMid = sampleTable(widths, 0.28);
       b.fan([[0,0,z(0.92)],[0,th,z(1.16)],[0,0,z(1.05)],[0,-th,z(1.16)]], [1,0,0], finCol);
       b.fan([[0,topH*0.9,z(0.28)],[0,topH*1.55,z(0.50)],[0,topH*0.65,z(0.72)]], [1,0,0], finCol);
@@ -2528,7 +2405,10 @@
                 float gill = exp(-slit*slit) * (1.-smoothstep(.38,.75,abs(u))) * .44;
                 float catchlight = length(vec2((a-.122)/.006,(u-.24)/.046));
                 base += vec3(.92)*(1.-smoothstep(.5,1.,catchlight));
-                float scales = 0.95 + 0.08 * sin(a * 95.0) * sin(u * 26.0);
+                float scaleRow = floor(u*17.);
+                vec2 scaleCell = fract(vec2(a*47.+mod(scaleRow,2.)*.5,u*17.))-.5;
+                float scales = 1. - .08 * smoothstep(.27,.47,length(scaleCell));
+                scales *= .94 + .08*(1.-smoothstep(.025,.13,abs(u-.06)));
                 base = base * scales * (1.0 - gill);
               }
             }
@@ -2836,10 +2716,6 @@
     function applyTimeMode(mode, silent) {
       state.timeMode = mode;
       const su = skyDome.material.uniforms;
-      const brightness = mode === 'night' ? .2 : mode === 'sunset' ? .74 : 1;
-      for (const material of coast.userData.materials) {
-        material.color.copy(material.userData.dayColor).multiplyScalar(brightness);
-      }
       if (mode === 'day') {
         waterU.uScatterColor.value.setRGB(0.055, 0.68, 0.87);
         waterU.uAbsorb.value.set(0.026, 0.0085, 0.0055);
@@ -3072,6 +2948,23 @@
       return m;
     }
 
+    const impactGeometry = new THREE.BufferGeometry();
+    const impactOffsets = new Float32Array(42);
+    impactGeometry.setAttribute('position',new THREE.BufferAttribute(impactOffsets,3));
+    const strikeBubbles = new THREE.Points(impactGeometry,new THREE.PointsMaterial({
+      color:0xd5faff,size:.075,transparent:true,depthWrite:false
+    }));
+    strikeBubbles.visible = false;
+    strikeBubbles.frustumCulled = false;
+    scene.add(strikeBubbles);
+    let strikeTime = 0;
+    function markStrike(position) {
+      strikeBubbles.position.copy(position);
+      strikeTime = .42;
+      for (let i=0;i<impactOffsets.length;i++) impactOffsets[i]=(Math.random()-.5)*.28;
+      impactGeometry.attributes.position.needsUpdate = true;
+    }
+
     function launchHarpoon(tool, chargeRatio) {
       if (activeSpear) {
         scene.remove(activeSpear.mesh);
@@ -3088,11 +2981,31 @@
       if (isGun) spearMesh.scale.set(1.2, 1.2, 1.3);
       const startPos = camera.position.clone().add(new THREE.Vector3(0.32, -0.22, -0.6).applyQuaternion(camera.quaternion));
       const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
-      spearMesh.position.copy(startPos); spearMesh.lookAt(startPos.clone().add(dir)); scene.add(spearMesh);
+      spearMesh.position.copy(startPos); spearMesh.lookAt(startPos.clone().add(dir)); spearMesh.rotateY(Math.PI); scene.add(spearMesh);
       state.recoilKick = isGun ? 0.35 : 0.16;
       activeSpear = { mesh: spearMesh, pos: startPos.clone(), dir: dir.clone(), traveled: 0, maxDist, speed: (isGun ? 40 : 25) + chargeRatio * 10, returning: false, caughtMesh: null, tool };
       ropeLine.visible = true;
       audio.playHarpoon(chargeRatio, isGun);
+    }
+
+    function sweepFish(opening) {
+      giantNetGroup.localToWorld(trawlMouthWorld.set(0,0,11.8));
+      for (const school of schools) {
+        for (const fish of school.boids) {
+          if (!fish.alive || fish.pos.distanceToSquared(trawlMouthWorld) > 90*opening*opening) continue;
+          fish.alive = false;
+          fish.respawnT = 6;
+          const result = addScoreAndGold(school.speciesId);
+          if (!trawlBest || result.cm > trawlBest.cm) trawlBest = result;
+          if (trawlerLastCaught++ < 10) {
+            const model = createImpaledFishModel(school.speciesId);
+            if (model) {
+              model.position.set((Math.random()-.5)*5,(Math.random()-.5)*3,-Math.random()*4);
+              trawlCatchGroup.add(model);
+            }
+          }
+        }
+      }
     }
 
     function useTool(chargeRatio) {
@@ -3102,30 +3015,16 @@
       const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
 
       if (state.trawlerMode && tool.type === 'trawler') {
-        trawlerSweepAnim = 1.0; trawlerLastCaught = 0; audio.playNet(true);
-        const center = bodyPos.clone().add(new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(18));
-        let cnt = 0, pts = 0, gld = 0, bestCatch = null;
-        schools.forEach(sc => sc.boids.forEach(b => {
-          if (!b.alive) return;
-          if (Math.hypot(b.pos.x - center.x, b.pos.z - center.z) <= tool.rad) {
-            b.alive = false; b.respawnT = 6; const r = addScoreAndGold(sc.speciesId); cnt++; pts += r.pts; gld += r.gold;
-            if (!bestCatch || r.cm > bestCatch.cm) bestCatch = r;
-          }
-        }));
-        swimmers.forEach(sw => {
-          if (!sw.alive || DEX_INFO[sw.speciesId].cat === 'protected') return;
-          if (Math.hypot(sw.mesh.position.x - center.x, sw.mesh.position.z - center.z) <= tool.rad) {
-            sw.alive = false; sw.mesh.visible = false; sw.respawnT = 10; const r = addScoreAndGold(sw.speciesId); cnt++; pts += r.pts; gld += r.gold;
-            if (!bestCatch || r.cm > bestCatch.cm) bestCatch = r;
-          }
-        });
-        trawlerLastCaught = cnt;
-        if (cnt > 0) {
-          audio.playCatch();
-          showCatchBanner(bestCatch, cnt, '대형어선');
-          showToast('🚢 초대형 그물 싹쓸이! ' + cnt + '마리 끌어올림! 최대 ' + formatCm(bestCatch.cm), 'gold');
+        if (trawlerSweepAnim > 0) return;
+        trawlerSweepAnim = 1;
+        trawlerLastCaught = 0;
+        trawlBest = null;
+        while (trawlCatchGroup.children.length) {
+          const fish = trawlCatchGroup.children[0];
+          trawlCatchGroup.remove(fish);
+          fish.material.dispose();
         }
-        else showToast('🌊 주변 어군이 적습니다. 조금 더 항해해 보세요!', '');
+        audio.playNet(true);
         return;
       }
 
@@ -3238,6 +3137,7 @@
 
     function setTrawler(on) {
       state.trawlerMode = on; trawlerGroup.visible = on;
+      if (!on) trawlerSweepAnim = 0;
       document.getElementById('trawler-banner').style.display = on ? 'block' : 'none';
       if (on) {
         bodyPos.y = 5.2; bodyVel.set(0, 0, 0); state.o2 = state.maxO2; state.hp = state.maxHp;
@@ -4175,7 +4075,7 @@
         trawlerGroup.position.set(bodyPos.x, -0.4 + Math.sin(elapsed * 1.8) * 0.2, bodyPos.z);
         trawlerGroup.rotation.y = yaw;
         if (trawlerSweepAnim > 0) {
-          trawlerSweepAnim = Math.max(0, trawlerSweepAnim - dt * 0.58);
+          trawlerSweepAnim = Math.max(0, trawlerSweepAnim - dt * 0.29);
           const p = 1.0 - trawlerSweepAnim; // 0 -> 1 over ~1.7s
           giantNetGroup.visible = true;
           trawlFoamMesh.visible = true;
@@ -4195,7 +4095,7 @@
             netZ = -26.0 - Math.sin(k * Math.PI) * 9.0;
             mouthSc = 1.20 - k * 0.25;
             trawlCatchGroup.visible = trawlerLastCaught > 0;
-            trawlCatchGroup.rotation.z += dt * 4.5;
+            trawlCatchGroup.rotation.z = Math.sin(elapsed*2)*.18;
           } else {
             // Stage 3: Cinch shut and hoist the bulging catch net up out of the water!
             const k = (p - 0.68) / 0.32;
@@ -4203,7 +4103,7 @@
             netZ = -26.0 + k * 10.5;
             mouthSc = 0.95 - k * 0.55;
             trawlCatchGroup.visible = trawlerLastCaught > 0;
-            trawlCatchGroup.rotation.z += dt * 6.0;
+            trawlCatchGroup.rotation.z = Math.sin(elapsed*2)*.18;
           }
           giantNetGroup.position.set(0, netY, netZ);
           giantNetGroup.scale.set(mouthSc, mouthSc, 1.0);
@@ -4216,6 +4116,15 @@
           ca.setXYZ(0, -4.2, 6.2, -16.2); ca.setXYZ(1, -9.5 * mouthSc, netY, netZ + 11.5);
           ca.setXYZ(2,  4.2, 6.2, -16.2); ca.setXYZ(3,  9.5 * mouthSc, netY, netZ + 11.5);
           ca.needsUpdate = true;
+          if (p >= .42 && p < .69) sweepFish(mouthSc);
+          if (p >= .69 && trawlBest) {
+            audio.playNet(true);
+            showCatchBanner(trawlBest,trawlerLastCaught,'대형어선');
+            trawlBest = null;
+          }
+          if (trawlerSweepAnim === 0 && trawlerLastCaught === 0) {
+            showToast('그물 근처에 들어온 어군이 없어요.', '');
+          }
         } else {
           giantNetGroup.visible = false;
           trawlFoamMesh.visible = false;
@@ -4324,14 +4233,6 @@
       }
 
       const isAbove = bodyPos.y >= 0.0;
-      coast.visible = isAbove;
-      if (isAbove) {
-        coast.position.set(bodyPos.x - 14*Math.sin(bodyPos.x/65),0,bodyPos.z - 14*Math.sin(bodyPos.z/65));
-        sailboat.position.set(9+Math.sin(elapsed*.046)*22,.14*Math.sin(elapsed*1.4),-90);
-        sailboat.rotation.z = .038*Math.sin(elapsed*1.2);
-        const flash = Math.pow(Math.max(0,Math.cos(elapsed*1.65)),10);
-        beacon.color.setRGB(.85+flash,.65+flash,.28+flash*.68);
-      }
       skyDome.visible = isAbove; backdropMesh.visible = !isAbove;
       skyDome.position.set(bodyPos.x, 0, bodyPos.z); backdropMesh.position.copy(bodyPos);
       waterSurfaceMesh.position.set(bodyPos.x, 0, bodyPos.z); raysGroup.position.set(bodyPos.x, 0, bodyPos.z);
@@ -4347,12 +4248,19 @@
       waterU.uLanternRange.value = state.podMode ? 72.0 : (28.0 + state.upgrades.lantern * 9.0 + (depth > 40 ? 18.0 : 0.0));
       whaleTimer -= dt; if (whaleTimer <= 0 && !isAbove) { whaleTimer = 10 + Math.random() * 8; audio.playWhale(bodyPos.distanceTo(blueWhale.mesh.position)); }
 
+      strikeTime = Math.max(0,strikeTime-dt);
+      strikeBubbles.visible = strikeTime > 0;
+      if (strikeBubbles.visible) {
+        strikeBubbles.scale.setScalar(2.5-3*strikeTime);
+        strikeBubbles.position.y += dt*.62;
+        strikeBubbles.material.opacity = strikeTime*1.8;
+      }
       // Flying 3D Harpoon collision against BOTH Swimmers AND Instanced Fish Schools!
       if (activeSpear) {
         const sp = activeSpear;
         _hand.set(0.35, -0.25, -0.5).applyQuaternion(camera.quaternion).add(camera.position);
         if (!sp.returning) {
-          const step = sp.speed * dt; sp.pos.addScaledVector(sp.dir, step); sp.traveled += step; sp.mesh.position.copy(sp.pos);
+          const step = sp.speed * dt; sp.pos.addScaledVector(sp.dir, step); sp.traveled += step; sp.mesh.position.copy(sp.pos).addScaledVector(sp.dir,-1.18);
           let hitSomething = false;
 
           for (let i = 0; i < swimmers.length && !hitSomething; i++) {
@@ -4361,6 +4269,7 @@
               hitSomething = true; sp.returning = true;
               const info = DEX_INFO[sw.speciesId];
               if (info.cat === 'protected') { audio.playProt(); showToast('🛡️ 보호종 ' + info.name + '은(는) 공격할 수 없습니다!', 'prot'); break; }
+              markStrike(sp.pos);
               const dmg = getHarpoonDamage(sp.tool); sw.hp -= dmg; sw.hitFlash = 0.28;
               if (sw.hp <= 0) {
                 sw.alive = false; sw.mesh.visible = false; sw.respawnT = info.cat === 'boss' ? 16 : 9;
@@ -4379,6 +4288,7 @@
               const b = sc.boids[i]; if (!b.alive) continue;
               if (sp.pos.distanceTo(b.pos) <= sp.tool.rad + sc.cfg.length * 0.65) {
                 hitSomething = true; sp.returning = true;
+                markStrike(sp.pos);
                 const dmg = getHarpoonDamage(sp.tool); b.hp -= dmg;
                 if (b.hp <= 0) {
                   b.alive = false; b.respawnT = 6;
@@ -4407,8 +4317,8 @@
             }
             activeSpear = null; ropeLine.visible = false;
           } else {
-            sp.pos.addScaledVector(_v1.normalize(), 36 * dt);
-            sp.mesh.position.copy(sp.pos);
+            sp.pos.addScaledVector(_v1.normalize(), 22 * dt);
+            sp.mesh.position.copy(sp.pos).addScaledVector(sp.dir,-1.18);
             if (sp.caughtMesh) {
               sp.caughtMesh.position.copy(sp.pos);
               if (sp.caughtMesh.userData.mat) {
@@ -4529,22 +4439,23 @@
           fm.userData.phase += dt * 14.0;
           fm.userData.mat.uniforms.uPhase.value = fm.userData.phase;
         }
-        if (unimpaleAnim.t < 0.38) {
+        if (unimpaleAnim.t < 0.47) {
           // Stage 1: Bring harpoon inward to admire the wriggling fish impaled right on the spear tip!
           const p = Math.min(1, unimpaleAnim.t / 0.22);
           toolPivot.position.set(0.42 - p * 0.24, -0.36 + p * 0.08, -0.75 + p * 0.14);
           toolPivot.rotation.set(-p * 0.22, p * 0.32, p * 0.18);
           fm.position.set(0, 0.02, -1.18);
-        } else if (unimpaleAnim.t < 0.82) {
+        } else if (unimpaleAnim.t < 1.06) {
           // Stage 2: Tilt harpoon tip down & pull/slide the impaled fish DOWN off the spear into your catch bag!
           if (!unimpaleAnim.soundPlayed) { unimpaleAnim.soundPlayed = true; audio.playUnimpale(); }
-          const s = (unimpaleAnim.t - 0.38) / 0.44;
+          const s = (unimpaleAnim.t - 0.47) / 0.59;
           const ease = s * s;
           toolPivot.position.set(0.18 + s * 0.24, -0.28 - Math.sin(s * Math.PI) * 0.14, -0.61 - s * 0.14);
           toolPivot.rotation.set(-0.22 - Math.sin(s * Math.PI) * 0.42, 0.32 * (1 - s), 0.18 * (1 - s));
           // Fish slides forward off the tip and drops smoothly DOWN below screen into bag!
           fm.position.set(-ease * 0.12, 0.02 - ease * 0.95, -1.18 - ease * 0.35);
-          fm.rotation.z = 0.25 + ease * 1.1;
+          fm.rotation.z = .25 + ease*.62;
+          fm.userData.mat.uniforms.uStroke.value = 1 - ease*.85;
         } else {
           toolPivot.remove(fm);
           unimpaleAnim = null;
