@@ -928,10 +928,10 @@
 
     // ==================== TOOLS, TANKS & SPECIES METADATA ====================
     const TOOLS = [
-      { id: 'harpoon',  key: '1', name: '기본 작살',       icon: ic('harpoon', 'ic ic-lg'), reqLevel: 1, price: 0,   owned: true,  type: 'harpoon', minR: 4.5, maxR: 10.0, rad: 1.0, dmg: 1, cd: 0.40, desc: '짧게 클릭 근접 찌르기(4.5m), 길게 누르면 최대 10m까지 투척! 대방어·참다랑어·상어와 싸울 수 있습니다.' },
-      { id: 'net',      key: '2', name: '해루질 채집망',   icon: ic('net', 'ic ic-lg'), reqLevel: 2, price: 120, owned: false, type: 'net',     minR: 2.7, maxR: 2.7,  rad: .28, dmg: 0, cd: 1.35, desc: '물고기에 가까이 접근해 망을 휘두르세요. 망의 입구를 통과한 소형 어종이 그물에 담깁니다.' },
-      { id: 'speargun', key: '3', name: '레이저 작살총',   icon: ic('speargun', 'ic ic-lg'), reqLevel: 3, price: 280, owned: false, type: 'harpoon', minR: 7.5, maxR: 16.5, rad: 1.3, dmg: 3, cd: 0.30, desc: '시안색 레이저 조준선 + 반동 킥 + 3배 피해! 대방어·참다랑어·청상아리·심해 보스 사냥 필수.' },
-      { id: 'grabber', key: '4', name: '해루질 집게', icon: ic('grabber','ic ic-lg'), reqLevel: 1, price: 0, owned: true, type: 'grabber', minR: 3.3, maxR: 3.3, rad: .32, dmg: 0, cd: .7, desc: '바위 틈의 바닷가재를 조준해 가까이 다가간 뒤 집게로 들어 올립니다.' },
+      { id: 'grabber', key: '1', name: '해루질 집게', icon: ic('grabber','ic ic-lg'), reqLevel: 1, price: 0, owned: true, type: 'grabber', minR: 3.3, maxR: 3.3, rad: .32, dmg: 0, cd: .7, desc: '바위 틈의 바닷가재를 조준해 가까이 다가간 뒤 집게로 들어 올립니다.' },
+      { id: 'net',      key: '2', name: '해루질 채집망',   icon: ic('net', 'ic ic-lg'), reqLevel: 2, price: 90, owned: false, type: 'net',     minR: 2.6, maxR: 2.6,  rad: .28, dmg: 0, cd: 1.35, desc: '가까운 작은 물고기를 정면에 두고 클릭하세요. 망을 앞으로 밀어 담고 위로 들어 회수합니다.' },
+      { id: 'harpoon',  key: '3', name: '기본 작살',       icon: ic('harpoon', 'ic ic-lg'), reqLevel: 3, price: 220, owned: false,  type: 'harpoon', minR: 4.5, maxR: 10.0, rad: 1.0, dmg: 1, cd: 0.40, desc: '짧게 클릭 근접 찌르기(4.5m), 길게 누르면 최대 10m까지 투척! 대방어·참다랑어·상어와 싸울 수 있습니다.' },
+      { id: 'speargun', key: '4', name: '레이저 작살총',   icon: ic('speargun', 'ic ic-lg'), reqLevel: 4, price: 460, owned: false, type: 'harpoon', minR: 7.5, maxR: 16.5, rad: 1.3, dmg: 3, cd: 0.30, desc: '시안색 레이저 조준선 + 반동 킥 + 3배 피해! 대방어·참다랑어·청상아리·심해 보스 사냥 필수.' },
       { id: 'trawler',  key: '5', name: '대형어선 싹쓸이', icon: ic('trawler', 'ic ic-lg'), reqLevel: 8, price: 12000, owned: false, type: 'trawler', minR: 34,  maxR: 34,   rad: 26,  dmg: 12,cd: 1.85, desc: '최종 엔드게임 목표! Lv.8 & 12,000G로 대형어선에 탑승해 바다 속 초대형 그물로 어군을 통째로 휩쓸어 끌어올립니다!' },
       { id: 'pod',      key: '6', name: '심해 탐험 포드',  icon: ic('pod', 'ic ic-lg'), reqLevel: 6, price: 4800,  owned: false, type: 'pod',     minR: 10,  maxR: 18,   rad: 1.4, dmg: 3, cd: 0.42, desc: '심해 전용 잠수 포드! 산소 소모 55% 절감 + 심해 서치라이트 + 선체 방어 52% + 작살 캐논으로 심해 관문 보스에 도전하세요!' }
     ];
@@ -960,7 +960,7 @@
     const LEVELS = [0, 150, 420, 850, 1500, 2600, 4200, 6800, 10500, 999999];
 
     const DEX_INFO = {
-      lobster: { name: '바닷가재', emoji: '🦞', cat: 'fish', zone: 'shallow', depth: '18–31m', pts: 90, gold: 74, desc: '난파선 주변 바닥과 바위 틈에 몸을 숨깁니다. 집게로 채집할 수 있어요.' },
+      lobster: { name: '바닷가재', emoji: '🦞', cat: 'fish', zone: 'shallow', depth: '8–31m', pts: 90, gold: 74, desc: '난파선 주변 바닥과 바위 틈에 몸을 숨깁니다. 집게로 채집할 수 있어요.' },
       // ===== 표층·연안 (0~38m) 15종 =====
       anchovy:       { name: '은빛 멸치',        emoji: '🐟', cat: 'fish',      zone: 'shallow',   depth: '2~18m',   pts: 25,   gold: 22,   desc: '수면 근처를 떼 지어 반짝이며 유영하는 연안 소형어' },
       gizzard:       { name: '전어',             emoji: '🐟', cat: 'fish',      zone: 'shallow',   depth: '2~16m',   pts: 48,   gold: 42,   desc: '가을 별미로 유명한 은빛 납작 연안 어종' },
@@ -1671,21 +1671,45 @@
       return g;
     }
 
-    function buildNetMesh(isGold) {
-      const g = new THREE.Group(), sc = isGold ? 1.55 : 1.0;
-      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 1.05, 7), new THREE.MeshLambertMaterial({ color: isGold ? 0xd97706 : 0x0284c7 }));
-      h.rotation.x = Math.PI / 2; h.position.z = -0.2; g.add(h);
-      const hoop = new THREE.Mesh(new THREE.TorusGeometry(.44 * sc, .022, 6, 16), new THREE.MeshLambertMaterial({ color: isGold ? 0xfbbf24 : 0xe2e8f0 }));
-      hoop.position.z = -0.95; hoop.rotation.x = 0; g.add(hoop);
-      const bag = new THREE.Mesh(new THREE.CylinderGeometry(.035*sc,.425*sc,.56*sc,28,12,true), new THREE.MeshBasicMaterial({ color: isGold ? 0x9a8b65 : 0x8aab9c, wireframe: true, transparent: true, opacity: .7 }));
-      bag.position.set(0, 0, -0.69); bag.rotation.x = Math.PI / 2; g.add(bag);
-      return g;
+    const scoopRadius = .49;
+    const scoopMouth = new THREE.Vector3(0,.10,-1.00);
+    function buildNetMesh() {
+      const net = new THREE.Group();
+      const rimMaterial = new THREE.MeshStandardMaterial({color:0xa5adb0,roughness:.42,metalness:.44});
+      const shaftMaterial = new THREE.MeshStandardMaterial({color:0x45565a,roughness:.65,metalness:.2});
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(scoopRadius,.018,10,48),rimMaterial);
+      rim.position.copy(scoopMouth);
+      net.add(rim);
+      capsuleBetween(net,[.255,-.32,-.99],[.50,-.47,.31],.031,shaftMaterial);
+      capsuleBetween(net,[.255,-.32,-.99],[.29,-.29,-.99],.043,rimMaterial);
+
+      const vertices = [];
+      const radial = 32, layers = 13;
+      function knot(layer,side) {
+        const depth = layer/layers;
+        const angle = (side+(layer%2)*.5)*Math.PI*2/radial;
+        const radius = scoopRadius*Math.sqrt(1-depth*depth)*(.98-.16*depth);
+        return [Math.cos(angle)*radius,.10+Math.sin(angle)*radius-.11*depth,-1+.62*depth];
+      }
+      for (let layer=0;layer<layers;layer++) {
+        for (let side=0;side<radial;side++) {
+          const here = knot(layer,side);
+          vertices.push(...here,...knot(layer+1,side));
+          vertices.push(...here,...knot(layer+1,side+(layer%2 ? 1 : -1)));
+        }
+      }
+      const mesh = new THREE.BufferGeometry();
+      mesh.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+      net.add(new THREE.LineSegments(mesh,new THREE.LineBasicMaterial({color:0x91b4ac,transparent:true,opacity:.62})));
+      return net;
     }
 
     function capsuleBetween(parent, a, b, radius, material) {
       const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b);
       const axis = to.clone().sub(from);
-      const piece = new THREE.Mesh(new THREE.CylinderGeometry(radius*.78,radius,axis.length(),8),material);
+      const tube = new THREE.CylinderGeometry(radius*.78,radius,axis.length(),8);
+      if (material.vertexColors) tube.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(tube.attributes.position.count*3).fill(.84),3));
+      const piece = new THREE.Mesh(tube,material);
       piece.position.copy(from).lerp(to,.5);
       piece.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis.normalize());
       parent.add(piece);
@@ -1708,31 +1732,89 @@
       return tool;
     }
 
-    function buildGlove() {
+    function buildLeftHand() {
       const hand = new THREE.Group();
-      const neoprene = new THREE.MeshStandardMaterial({color:0x28363a,roughness:.87});
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(1,12,8),neoprene);
-      palm.scale.set(.084,.038,.113);
-      hand.add(palm);
-      capsuleBetween(hand,[0,-.02,.05],[-.16,-.17,.39],.066,neoprene);
-      const fingers = [];
-      for (let i=0;i<4;i++) {
-        const finger = new THREE.Group();
-        finger.position.set((i-1.5)*.036,0,-.073);
-        capsuleBetween(finger,[0,0,0],[0,0,-.066],.017,neoprene);
-        capsuleBetween(finger,[0,0,-.062],[0,-.025,-.107+i*.005],.014,neoprene);
-        fingers.push(finger);
-        hand.add(finger);
+      const skin = new THREE.MeshStandardMaterial({
+        color:0xc39278, roughness:.67, metalness:0, vertexColors:true
+      });
+      const nails = new THREE.MeshStandardMaterial({color:0xc5a19a,roughness:.49});
+      const sleeve = new THREE.MeshStandardMaterial({color:0x1e343c,roughness:.91,vertexColors:true});
+
+      // Each cross-section follows the flesh around the skeleton; the finger joints carry the flexion.
+      function flesh(parent, rings, material) {
+        const positions=[], tints=[], indices=[], segments=16;
+        rings.forEach(([x,y,z,width,depth],row)=>{
+          for (let step=0;step<segments;step++) {
+            const angle=step/segments*Math.PI*2;
+            const across=Math.cos(angle), top=Math.sin(angle);
+            positions.push(x+across*width,y+top*depth,z);
+            const tint=.88+.09*top+.03*Math.cos(row*2.1+step*.8);
+            tints.push(tint,tint*(.91+.08*top),tint*(.87+.09*top));
+            if (row>0) {
+              const current=row*segments+step, next=row*segments+(step+1)%segments;
+              indices.push(current-segments,current,next-segments,next-segments,current,next);
+            }
+          }
+        });
+        const geo=new THREE.BufferGeometry();
+        geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+        geo.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        const part = new THREE.Mesh(geo,material);
+        parent.add(part);
+        return part;
       }
-      capsuleBetween(hand,[.064,-.008,-.002],[.123,-.047,-.072],.024,neoprene);
-      hand.userData.fingers = fingers;
-      hand.visible = false;
+      flesh(hand,[
+        [0,-.006,.113,.047,.029],[-.004,-.002,.060,.060,.033],
+        [-.002,.004,.019,.078,.041],[.002,.009,-.037,.082,.037],
+        [.002,.006,-.078,.080,.027],[-.005,.001,-.095,.063,.014]
+      ],skin);
+      flesh(hand,[
+        [-.21,-.154,.56,.109,.081],[-.134,-.10,.39,.093,.073],
+        [-.061,-.05,.219,.077,.058],[-.020,-.021,.117,.061,.044]
+      ],sleeve);
+      flesh(hand,[[-.019,-.020,.127,.061,.045],[-.011,-.015,.113,.054,.037],[0,-.006,.087,.048,.032]],skin);
+
+      const digits=[];
+      const lengths=[.124,.158,.167,.145];
+      for(let i=0;i<4;i++) {
+        const root = new THREE.Group(), tip = new THREE.Group();
+        const length=lengths[i], width=.0176+i*.001;
+        root.position.set((i-1.53)*.039,.007,-.073+i*.001);
+        const openYaw=(i-1.6)*-.11;
+        root.rotation.y=openYaw;
+        hand.add(root);
+        flesh(root,[[0,0,.019,width,.019],[0,.002,.004,width*1.08,.022],[0,0,-length*.29,width*.83,.016],[0,-.004,-length*.54,width*.78,.015]],skin);
+        tip.position.z=-length*.48;
+        root.add(tip);
+        flesh(tip,[[0,-.003,.011,width*.83,.015],[0,0,-.015,width*.78,.015],[0,-.003,-length*.36,width*.67,.012],[0,-.005,-length*.49,width*.48,.009],[0,-.005,-length*.54,.001,.001]],skin);
+        const nail = new THREE.Mesh(new THREE.SphereGeometry(1,12,8),nails);
+        nail.position.set(0,.008,-length*.39);
+        nail.scale.set(width*.56,.0035,.018);
+        tip.add(nail);
+        digits.push({root,tip,openYaw});
+      }
+      const thumb = new THREE.Group();
+      thumb.position.set(.067,-.012,.02);
+      thumb.rotation.y=-.88;
+      thumb.rotation.z=-.46;
+      hand.add(thumb);
+      flesh(thumb,[[0,0,.028,.027,.024],[0,0,.009,.030,.026],[0,-.007,-.027,.022,.021],[0,-.011,-.068,.020,.018],[0,-.014,-.121,.016,.014],[0,-.014,-.137,.002,.003]],skin);
+      const thumbNail=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),nails);
+      thumbNail.position.set(0,-.002,-.111);
+      thumbNail.scale.set(.011,.004,.022);
+      thumb.add(thumbNail);
+      hand.userData.digits=digits;
+      hand.userData.thumb=thumb;
+      hand.visible=false;
       camera.add(hand);
       return hand;
     }
-    const leftGlove = buildGlove();
+    const leftGlove = buildLeftHand();
+    const gripOffset = new THREE.Vector3();
 
-    const toolMeshes = { harpoon: buildHarpoonMesh(false), net: buildNetMesh(false), speargun: buildHarpoonMesh(true), grabber: buildGrabber(), trawler: new THREE.Group(), pod: new THREE.Group() };
+    const toolMeshes = { harpoon: buildHarpoonMesh(false), net: buildNetMesh(), speargun: buildHarpoonMesh(true), grabber: buildGrabber(), trawler: new THREE.Group(), pod: new THREE.Group() };
 
     // 1st-Person Deep-Sea Exploration Pod Cockpit Frame (attached to camera!)
     const podCockpit = new THREE.Group(); podCockpit.visible = false; camera.add(podCockpit);
@@ -1762,7 +1844,7 @@
     const dashGlow = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.022, 0.02), podTrim);
     dashGlow.position.set(0, -0.47, -0.74); podCockpit.add(dashGlow);
     Object.keys(toolMeshes).forEach(k => { toolMeshes[k].visible = false; toolPivot.add(toolMeshes[k]); });
-    toolMeshes.harpoon.visible = true;
+    toolMeshes.grabber.visible = true;
 
     let activeSpear = null;
     // Tactile "Caught It!" Unimpale Animation State: fish stays on harpoon tip -> pulls down off spear!
@@ -1772,11 +1854,12 @@
     ropeLine.visible = false; scene.add(ropeLine);
 
     const scoopCaughtGroup = new THREE.Group();
-    scoopCaughtGroup.position.set(0,0,-.77);
+    scoopCaughtGroup.position.set(0,.06,-.77);
     toolMeshes.net.add(scoopCaughtGroup);
     let scoop = null, grab = null;
     const scoopFrom = new THREE.Vector3(), scoopTo = new THREE.Vector3(), scoopAxis = new THREE.Vector3();
     const candidateOffset = new THREE.Vector3();
+    const previousMouthNormal = new THREE.Vector3(), mouthNormal = new THREE.Vector3(), crossingPoint = new THREE.Vector3();
     const salvage = [];
 
     // Large Trawler (Endgame Prestige Vessel) with visible booms, tow cables, sweeping funnel net & hoisted catch!
@@ -1897,6 +1980,7 @@
       const plate = new THREE.IcosahedronGeometry(1, 0);
       const beam = new THREE.BoxGeometry(1,1,1).toNonIndexed();
       const archPart = new THREE.IcosahedronGeometry(1,1);
+      const bedrock = new THREE.CylinderGeometry(.93,1,1,9,1).toNonIndexed();
       const blade = new THREE.PlaneGeometry(2,1,2,9).toNonIndexed();
       const branch = new THREE.CylinderGeometry(.52, 1, 1, 5, 1, true).toNonIndexed();
       const point = new THREE.Vector3();
@@ -1904,9 +1988,11 @@
         const vertices = geometry.attributes.position;
         const rotation = new THREE.Euler(0, angle, tilt, 'YXZ');
         const tint = new THREE.Color(color);
-        if (geometry === rock || geometry === archPart) {
-          const horizontal = Math.max(w,length) * (geometry === rock ? 1.18 : 1.04);
-          solids.push({x,y,z,rx:horizontal,ry:(h+Math.abs(Math.sin(tilt))*w)*(geometry === rock ? 1.16 : 1.06)});
+        if (geometry === rock || geometry === archPart || geometry === bedrock) {
+          const margin = geometry === rock ? 1.15 : 1.04;
+          solids.push({x,y,z,rx:(w+Math.abs(Math.sin(tilt))*h*.48)*margin,rz:length*margin,
+            ry:(geometry === bedrock ? .5 : 1)*h*margin+Math.abs(Math.sin(tilt))*w,
+            flat:geometry===bedrock,cos:Math.cos(angle),sin:Math.sin(angle)});
         }
         for (let i = 0; i < vertices.count; i++) {
           point.fromBufferAttribute(vertices, i);
@@ -1937,23 +2023,50 @@
             tilt*.6 + side*(.25+random()*.7),level-1,color);
         }
       }
+      function surfaceAt(x,z,start,end) {
+        let highest=-Infinity;
+        for (let i=start;i<end;i+=9) {
+          const ax=positions[i], az=positions[i+2];
+          const ux=positions[i+3]-ax, uz=positions[i+5]-az;
+          const vx=positions[i+6]-ax, vz=positions[i+8]-az;
+          const determinant=ux*vz-uz*vx;
+          if(Math.abs(determinant)<.00001) continue;
+          const s=((x-ax)*vz-(z-az)*vx)/determinant;
+          const t=(ux*(z-az)-uz*(x-ax))/determinant;
+          if(s>=0&&t>=0&&s+t<=1) highest=Math.max(highest,positions[i+1]+s*(positions[i+4]-positions[i+1])+t*(positions[i+7]-positions[i+1]));
+        }
+        return highest;
+      }
       const corals = [0xfe7358,0xfbb457,0xff9285,0xb273ab,0xffc492];
       const stones = [0x335862,0x426666,0x254653,0x577976,0x397070];
+      for (const side of [-1,1]) {
+        // Shared cliff bases overlap the same bedrock in the next depth band.
+        shape(bedrock,side*25,-39,-16,5.1,41,18,.06*side,0,0x30454d);
+        shape(bedrock,side*25,-40,13,5.1,43,17,-.07*side,0,0x354951);
+      }
       for (const [x,y,z,radius,height] of habitat) {
+        const capStart=positions.length;
         const layers = Math.ceil(height/6);
         for (let j=0;j<layers;j++) {
           const size = radius*(.73+random()*.34+j*.025);
           shape(rock,x+(random()-.5)*radius*.28,y-3.6-j*5.1,z+(random()-.5)*radius*.28,
             size,4.45+random()*1.65,size*(.62+random()*.43),random()*6,(random()-.5)*.36,stones[j%stones.length]);
         }
+        const capEnd=positions.length;
+        const baseX=x<0 ? -25 : 25;
+        // The lower ledge extends into the cliff instead of ending in open water.
+        shape(rock,(x+baseX)/2,y-4.9-layers*4.9,z,
+          Math.abs(baseX-x)*.59+radius*.72,7.4,radius*1.12,0,0,0x394e56);
         const colonies = index >= 3 ? 2 + Math.floor(random()*5) : 4 + Math.floor(random()*10);
         for (let j = 0; j < colonies; j++) {
           const angle = random()*6.28;
           const offset = Math.sqrt(random()) * radius * .57;
           const px = x + Math.cos(angle)*offset, pz = z + Math.sin(angle)*offset;
-          const py = y + .32 - offset*.35;
-          const size = .8 + random()*1.4;
-          shape(rock,px,py-.85,pz,size,1.22,size*.87,angle,.15,stones[j%5]);
+          const ground=surfaceAt(px,pz,capStart,capEnd);
+          if (!Number.isFinite(ground)) continue;
+          const size=.52+random()*1.35;
+          shape(rock,px,ground-.22,pz,size,.67,size*.87,angle,.08,stones[j%5]);
+          const py=ground+.25;
           const colony = random();
           if (colony < .27) {
             coral(px,py,pz,.35+random()*1.45,angle,(random()-.5)*.55,1+Math.floor(random()*3),corals[j%5]);
@@ -1976,6 +2089,8 @@
         const rust = 0x66564a, iron = 0x394445, salt = 0x887d69;
         shape(rock,4,-28.4,-26,8.1,4.5,13.0,.08,.04,0x45575a);
         shape(rock,4,-33.8,-27,8.9,4.8,15.0,.12,.09,0x344952);
+        shape(rock,14,-38,-26,13.6,8.1,11.8,.05,0,0x3b4f55);
+        shape(rock,5.4,-26,-16.1,3.9,2.2,4.2,.13,0,0x50635c);
         shape(rock,9.4,-28.1,-19,4.5,2.2,6.4,.38,.18,0x50645b);
         shape(rock,-1.9,-27.3,-25,4.8,1.7,8.1,-.15,.10,0x55645a);
         for (const side of [-1,1]) {
@@ -1998,7 +2113,9 @@
         solids.push({x:4,y:-20,z:-32,rx:1.7,rz:1.4,ry:2.5});
       }
       if (index === 2) {
-        // A broken natural arch, wide enough to swim through below the crown.
+        // The arch rests on buttresses that meet the side walls.
+        shape(rock,-14,-29,-12,13.7,8.6,4.4,.02,.05,0x3b5157);
+        shape(rock,19,-29,-12,9.6,8.7,4.1,.06,-.08,0x394b50);
         for (let i=0;i<=12;i++) {
           const angle = i*Math.PI/12;
           shape(archPart,4+Math.cos(angle)*9.2,-22+Math.sin(angle)*10,-12,
@@ -2016,6 +2133,7 @@
       blade.dispose();
       beam.dispose();
       archPart.dispose();
+      bedrock.dispose();
       geometry.computeBoundingBox();
       return {geometry,solids};
     }
@@ -2067,25 +2185,27 @@
           if (Math.abs(position.z-z*62)>44+clearance) continue;
           for (let y=Math.max(0,cy-1);y<=cy+1;y++) {
             const localY = position.y+y*36;
-            if (localY>clearance || localY < -66-clearance) continue;
+            if (localY>clearance || localY < -70-clearance) continue;
             for (const rock of habitatAt(x,y,z).solids) {
-              const dx = position.x-x*62-rock.x;
-              const dz = position.z-z*62-rock.z;
+              const worldX=position.x-x*62-rock.x, worldZ=position.z-z*62-rock.z;
+              const cos=rock.cos??1, sin=rock.sin??0;
+              const dx=worldX*cos-worldZ*sin, dz=worldX*sin+worldZ*cos;
               const rx = rock.rx+clearance, rz = (rock.rz||rock.rx)+clearance, ry=rock.ry+clearance;
               if (Math.abs(dx)>=rx || Math.abs(dz)>=rz) continue;
               const dy = position.y+y*36-rock.y;
               if (Math.abs(dy)>=ry) continue;
               const nx=dx/rx, ny=dy/ry, nz=dz/rz;
-              const distance = Math.hypot(nx,ny,nz);
+              const distance = rock.flat ? Math.hypot(nx,nz) : Math.hypot(nx,ny,nz);
               if (distance>=1) continue;
               if (!resolve) return true;
               touched = true;
               const push = 1.035/Math.max(.001,distance)-1;
-              position.x += distance < .001 ? rx : dx*push;
-              position.y += dy*push;
-              position.z += dz*push;
+              position.x += distance < .001 ? rx : worldX*push;
+              if (!rock.flat) position.y += dy*push;
+              position.z += worldZ*push;
               if (velocity) {
-                const normalX=nx/rx, normalY=ny/ry, normalZ=nz/rz;
+                const ax=nx/rx, az=nz/rz;
+                const normalX=ax*cos+az*sin, normalY=rock.flat ? 0 : ny/ry, normalZ=-ax*sin+az*cos;
                 const dot=velocity.x*normalX+velocity.y*normalY+velocity.z*normalZ;
                 if (dot<0) {
                   const impulse=1.42*dot/Math.max(.00001,normalX**2+normalY**2+normalZ**2);
@@ -2118,36 +2238,94 @@
     }
     updateReef(camera.position);
 
-    const lobsterShell = new THREE.MeshStandardMaterial({color:0x763c2a,roughness:.66});
-    const lobsterJoint = new THREE.MeshStandardMaterial({color:0x49251b,roughness:.82});
-    const lobsterEye = new THREE.MeshStandardMaterial({color:0x151719,roughness:.34});
+    const lobsterShell = new THREE.MeshStandardMaterial({color:0x63543a,roughness:.62,vertexColors:true});
+    const lobsterJoint = new THREE.MeshStandardMaterial({color:0x323d39,roughness:.69});
+    const lobsterEdge = new THREE.MeshStandardMaterial({color:0x8e6345,roughness:.65,vertexColors:true});
+    const lobsterEye = new THREE.MeshStandardMaterial({color:0x101619,roughness:.42});
+    const shellGeometry = new THREE.SphereGeometry(1,32,20);
+    const shellVertices = shellGeometry.attributes.position;
+    const shellColors = [];
+    for(let i=0;i<shellVertices.count;i++) {
+      const x=shellVertices.getX(i), y=shellVertices.getY(i), z=shellVertices.getZ(i);
+      const texture=Math.sin(x*43+z*29)*Math.cos(y*52-z*14);
+      const swell=1+.023*texture+.014*Math.sin(x*16+y*11);
+      shellVertices.setXYZ(i,x*swell,y*swell,z*swell);
+      const pigment=.76+.16*texture+.12*Math.sin(x*13+z*19);
+      const speck=texture>.76 ? .14 : 0;
+      shellColors.push(pigment+speck,pigment*.97+speck*.35,pigment*.93);
+    }
+    shellGeometry.setAttribute('color',new THREE.Float32BufferAttribute(shellColors,3));
+    shellGeometry.computeVertexNormals();
+
     function buildLobster() {
-      const group = new THREE.Group();
-      function shell(x,y,z,sx,sy,sz,material=lobsterShell) {
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material);
+      const animal = new THREE.Group(), legs=[], claws=[], antennae=[];
+      function shell(parent,x,y,z,sx,sy,sz,material=lobsterShell) {
+        const mesh = new THREE.Mesh(shellGeometry,material);
         mesh.position.set(x,y,z);
         mesh.scale.set(sx,sy,sz);
-        group.add(mesh);
+        parent.add(mesh);
         return mesh;
       }
-      shell(0,.18,-.12,.19,.15,.30);
-      for (let i=0;i<5;i++) shell(0,.13,i*.094+.12,.174-i*.017,.105-i*.009,.10,i%2 ? lobsterJoint : lobsterShell);
-      shell(-.09,.10,.59,.103,.044,.14).rotation.y=.27;
-      shell(.09,.10,.59,.103,.044,.14).rotation.y=-.27;
-      for (const side of [-1,1]) {
-        shell(side*.083,.26,-.35,.024,.022,.023,lobsterEye);
-        capsuleBetween(group,[side*.08,.23,-.36],[side*.23,.38,-.83],.011,lobsterJoint);
-        capsuleBetween(group,[side*.15,.16,-.20],[side*.31,.15,-.42],.041,lobsterJoint);
-        shell(side*.32,.16,-.51,.093,.066,.15);
-        shell(side*.36,.14,-.67,.038,.033,.091);
-        shell(side*.28,.14,-.66,.031,.033,.08);
-        for (let leg=0;leg<4;leg++) {
-          const z=leg*.104-.18;
-          capsuleBetween(group,[side*.12,.17,z],[side*.29,.14,z+.05],.018,lobsterJoint);
-          capsuleBetween(group,[side*.29,.14,z+.05],[side*.36,.015,z+.16],.014,lobsterShell);
+      shell(animal,0,.195,-.072,.192,.136,.30);
+      shell(animal,0,.179,-.258,.126,.097,.132);
+      shell(animal,0,.234,-.369,.029,.025,.081,lobsterEdge).rotation.x=.29;
+      for(let i=0;i<6;i++) {
+        const z=.117+i*.073, width=.167-i*.018;
+        shell(animal,0,.141-i*.011,z,width,.086-i*.006,.084);
+        shell(animal,0,.148-i*.011,z+.041,width*.90,.075-i*.005,.043,lobsterEdge);
+      }
+      for(let i=-2;i<=2;i++) {
+        shell(animal,i*.050,.060,.576-Math.abs(i)*.012,.048,.017,.106,lobsterEdge).rotation.y=i*.23;
+      }
+
+      for(const side of [-1,1]) {
+        const eyeStem = capsuleBetween(animal,[side*.072,.218,-.284],[side*.101,.248,-.340],.013,lobsterJoint);
+        eyeStem.scale.x=.91;
+        shell(animal,side*.105,.252,-.348,.015,.014,.016,lobsterEye);
+        const antenna = new THREE.Group();
+        antenna.position.set(side*.057,.212,-.338);
+        animal.add(antenna);
+        capsuleBetween(antenna,[0,0,0],[side*.132,.069,-.236],.011,lobsterJoint);
+        capsuleBetween(antenna,[side*.132,.069,-.236],[side*.295,.142,-.454],.007,lobsterEdge);
+        capsuleBetween(antenna,[side*.295,.142,-.454],[side*.48,.193,-.62],.0038,lobsterJoint);
+        capsuleBetween(antenna,[side*.012,-.012,.004],[side*.17,.022,-.233],.005,lobsterJoint);
+        antennae.push(antenna);
+
+        const claw = new THREE.Group();
+        claw.position.set(side*.15,.126,-.189);
+        animal.add(claw);
+        capsuleBetween(claw,[0,0,0],[side*.121,-.009,-.097],.044,lobsterJoint);
+        shell(claw,side*.155,-.016,-.132,.045,.046,.091,lobsterEdge).rotation.y=-side*.49;
+        const big = side===-1;
+        const width = big ? .095 : .071;
+        shell(claw,side*.187,-.025,-.253,width,big ? .058 : .043,big ? .125 : .107);
+        const finger = new THREE.Group();
+        finger.position.set(side*.128,-.023,-.307);
+        claw.add(finger);
+        capsuleBetween(finger,[0,0,0],[-side*.035,.003,-.089],.035,lobsterEdge);
+        capsuleBetween(finger,[-side*.035,.003,-.089],[side*.016,.004,-.143],.023,lobsterShell);
+        capsuleBetween(claw,[side*.241,-.027,-.303],[side*.242,-.020,-.410],big ? .039 : .031,lobsterShell);
+        capsuleBetween(claw,[side*.242,-.020,-.410],[side*.182,-.018,-.454],.023,lobsterEdge);
+        for(let tooth=0;tooth<3;tooth++) {
+          shell(claw,side*(.209-tooth*.009),-.018,-.351-tooth*.024,.013,big ? .017 : .010,.009,lobsterEdge);
+        }
+        claws.push({finger,side});
+
+        for(let leg=0;leg<4;leg++) {
+          const limb = new THREE.Group();
+          limb.position.set(side*.136,.114,leg*.101-.166);
+          animal.add(limb);
+          const spread=.112+Math.sin(leg*.85)*.055, reach=leg*.043;
+          capsuleBetween(limb,[0,0,0],[side*spread,.013,-.047+reach],.017,lobsterJoint);
+          capsuleBetween(limb,[side*spread,.013,-.047+reach],[side*(spread+.072),-.048,.018+reach],.0125,lobsterShell);
+          capsuleBetween(limb,[side*(spread+.072),-.048,.018+reach],[side*(spread+.105),-.107,.089+reach],.008,lobsterEdge);
+          legs.push(limb);
         }
       }
-      return group;
+      animal.userData.legs=legs;
+      animal.userData.antennae=antennae;
+      animal.userData.claws=claws;
+      return animal;
     }
     const seabedProbe = new THREE.Raycaster();
     const wreckHabitatMesh = new THREE.Mesh(reefHabitat[0].geometry,reefMaterial);
@@ -2155,23 +2333,36 @@
     const pickupRay = new THREE.Raycaster();
     const pickupDirection = new THREE.Vector3();
     const seabedOrigin = new THREE.Vector3();
-    const lobsters = [[-.14,-22,-23.7],[1.45,-22,-24.3],[.22,-22,-25.8],[-11.4,-6,-10]].map(([x,y,z],i)=>{
-      const mesh = buildLobster();
+    const lobsters = [[-.14,-22,-23.7],[1.45,-22,-24.3],[.22,-22,-25.8],[-11.4,-6,-10],[-10.2,-6,-10.8],[-12.7,-6,-8.5]].flatMap(([x,y,z],i)=>{
       seabedProbe.set(seabedOrigin.set(x,y,z),down);
       const bed = seabedProbe.intersectObject(wreckHabitatMesh,false)[0];
-      mesh.position.set(x,bed ? bed.point.y+.025 : y-2,z);
+      if (!bed || bed.distance>8) return [];
+      const mesh = buildLobster();
+      mesh.position.set(x,bed.point.y+.02,z);
       mesh.rotation.y = 1.2*i;
       scene.add(mesh);
-      return {mesh,speciesId:'lobster',aimRadius:.48,readyAt:0,restX:x,restZ:z};
+      return [{mesh,speciesId:'lobster',aimRadius:.48,readyAt:0,restX:x,restZ:z,bedY:mesh.position.y,nextGroundCheck:0}];
     });
     function updateLobsters(elapsed) {
       lobsters.forEach((lobster,i)=>{
         lobster.mesh.visible = elapsed >= lobster.readyAt;
         if (!lobster.mesh.visible) return;
         const movement = elapsed*.58+i*1.3;
-        lobster.mesh.position.x = lobster.restX+Math.cos(movement)*.18;
-        lobster.mesh.position.z = lobster.restZ+Math.sin(movement)*.16;
-        lobster.mesh.rotation.y = i*1.2+Math.sin(movement)*.47;
+        const animal=lobster.mesh;
+        animal.position.x=lobster.restX+Math.cos(movement)*.23;
+        animal.position.z=lobster.restZ+Math.sin(movement)*.18;
+        if(elapsed>=lobster.nextGroundCheck) {
+          seabedProbe.set(seabedOrigin.set(animal.position.x,animal.position.y+.34,animal.position.z),down);
+          const bed=seabedProbe.intersectObject(wreckHabitatMesh,false)[0];
+          if(bed && Math.abs(bed.point.y-animal.position.y)<.64) lobster.bedY=bed.point.y+.016;
+          else { animal.position.x=lobster.restX; animal.position.z=lobster.restZ; }
+          lobster.nextGroundCheck=elapsed+.22;
+        }
+        animal.position.y += (lobster.bedY-animal.position.y)*.18;
+        animal.rotation.y=i*1.2+Math.sin(movement)*.56;
+        animal.userData.legs.forEach((leg,index)=>{ leg.rotation.y=Math.sin(elapsed*5+index*1.8+i)*.18; });
+        animal.userData.antennae.forEach((antenna,index)=>{ antenna.rotation.y=Math.sin(elapsed*2.1+index+i)*.12; });
+        animal.userData.claws.forEach(({finger,side})=>{ finger.rotation.y=side*(.13+Math.sin(elapsed*1.7+i)*.11); });
       });
     }
 
@@ -2297,23 +2488,27 @@
     function buildWhaleGeo(length, isHump, isSperm) {
       const widths = isSperm
         ? [[0,0.06],[0.04,0.10],[0.18,0.11],[0.36,0.11],[0.58,0.08],[0.78,0.045],[0.94,0.02],[1,0.01]].map(p=>[p[0],p[1]*length])
-        : [[0,0.01],[0.05,0.055],[0.16,0.095],[0.32,0.108],[0.52,0.085],[0.74,0.048],[0.92,0.02],[1,0.008]].map(p=>[p[0],p[1]*length]);
+        : [[0,0.021],[0.046,0.073],[0.152,0.099],[0.31,0.109],[0.52,0.085],[0.74,0.048],[0.92,0.02],[1,0.008]].map(p=>[p[0],p[1]*length]);
       const heights = isSperm
         ? [[0,0.075],[0.04,0.12],[0.18,0.125],[0.36,0.115],[0.58,0.085],[0.78,0.05],[0.94,0.022],[1,0.01]].map(p=>[p[0],p[1]*length])
-        : [[0,0.008],[0.05,0.048],[0.16,0.088],[0.32,0.105],[0.52,0.085],[0.74,0.052],[0.92,0.024],[1,0.01]].map(p=>[p[0],p[1]*length]);
+        : [[0,0.016],[0.052,0.046],[0.15,0.080],[0.32,0.106],[0.52,0.085],[0.74,0.052],[0.92,0.024],[1,0.01]].map(p=>[p[0],p[1]*length]);
       const b = new MeshBuilder();
-      b.buildBody(length, widths, heights, 18, 10, (a, u) => {
+      b.buildBody(length, widths, heights, 38, 22, (a, u) => {
         const bel = Math.max(0, Math.min(1, (-u - 0.1) / 0.8));
         if (isSperm) return [0.16+bel*0.08, 0.17+bel*0.08, 0.20+bel*0.08];
         if (isHump) return [0.10+bel*0.42, 0.14+bel*0.44, 0.20+bel*0.42];
-        return [0.11+bel*0.26, 0.22+bel*0.30, 0.34+bel*0.26];
+        return [0.15+bel*.20, 0.22+bel*.23, 0.28+bel*.24];
       });
       const z = a => (a - 0.5) * length, fc = isHump ? [0.78,0.84,0.86] : [0.10,0.18,0.26], fr = isHump ? 0.30*length : 0.17*length;
       [-1, 1].forEach(s => {
         const w = sampleTable(widths, 0.30), lo = -sampleTable(heights, 0.30) * 0.45;
         b.fan([[s*w*0.85,lo,z(0.24)],[s*(w+fr),lo-0.06*length,z(0.38)],[s*w*0.85,lo,z(0.35)]], [s*0.4,0.9,0], fc);
-        b.fan([[0,0,z(0.93)],[s*0.22*length,0,z(1.05)],[0,0,z(1.005)]], [0,1,0], [0.09,0.16,0.24]);
+        b.fan([[0,0,z(.91)],[s*.113*length,.005*length,z(.915)],[s*.22*length,0,z(.947)],[s*.143*length,-.004*length,z(.999)],[s*.042*length,0,z(.982)],[0,0,z(.965)]], [0,1,0], [.11,.17,.21]);
       });
+      if (!isSperm) {
+        const finY=sampleTable(heights,.71);
+        b.fan([[0,finY*.86,z(.69)],[0,finY+.025*length,z(.75)],[0,finY*.75,z(.79)]],[1,0,0],fc);
+      }
       return b.toGeometry();
     }
 
@@ -2567,6 +2762,22 @@
             if(vBody.w > 0.5){
               if(uSpecies==1) base=orca_skin(vBody.x,vBody.y);
               else if(uSpecies==2) base=seal_skin(vBody.x,vBody.y,vBody.z);
+              else if(uSpecies >= 3) {
+                float a=vBody.x, band=vBody.y;
+                float eyePosition=uSpecies==4 ? .235 : uSpecies==5 ? .20 : .157;
+                float eye=length(vec2((a-eyePosition)/.0033,(band+.13)/.021));
+                float lid=1.-smoothstep(.64,1.,eye);
+                float freckles=spots(vec2(a*34.,band*13.+vBody.z*.6),.62);
+                base *= .91+.16*freckles+.06*sin(a*153.+band*14.);
+                base *= 1.-lid*.47;
+                float jaw=-.39+.20*smoothstep(.035,.15,a);
+                float seam=exp(-pow((band-jaw)*32.,2.))*(1.-smoothstep(eyePosition-.016,eyePosition+.026,a));
+                base *= 1.-.36*seam;
+                if(uSpecies==3 && band<-.52) {
+                  float grooves=(.5+.5*sin((band+.06*sin(a*20.))*88.))*(1.-smoothstep(.11,.26,a));
+                  base *= 1.-.12*grooves;
+                }
+              }
               else {
                 // Realistic procedural eyes, gill slit & subtle lateral scale sheen on all marine life!
                 float a = vBody.x, u = vBody.y;
@@ -2592,7 +2803,7 @@
             float rim = pow(1.0 - clamp(abs(dot(n,view)),0.,1.),3.);
             float shimmer = sin(vWP.x*3.+vWP.z*2.+uTime) + cos(vWP.z*4.-uTime*.72);
             vec3 col = base * lit * (.85 + .25*n.y + .24*exp(-7.*abs(shimmer)));
-            col += vec3(.19,.36,.43) * rim * (.6+.4*n.y);
+            col += vec3(.19,.36,.43) * rim * (.6+.4*n.y) * (uSpecies>=3 ? .46 : 1.);
             if(uShine > 0.0){ vec3 te=normalize(cameraPosition-vWP); col += vec3(0.85,0.96,1.0)*pow(clamp(dot(reflect(-normalize(uLightDir),n),te),0.0,1.0),6.0)*uShine; }
             vec3 lanternAdd = vec3(0.0);
             if (uLantern > 0.01) {
@@ -2773,14 +2984,14 @@
     // Protected Ocean Giants (10 species)
     addSwimmer({ speciesId: 'turtle', geo: turtleGeo, length: 2.2, hp: 999, speed: 2.2, vertical: true, waveAmp: 0.06, minD: 4, maxD: 32, pos: new THREE.Vector3(-6, -9, -15) });
     addSwimmer({ speciesId: 'seal', geo: sealGeo, length: 2.8, hp: 999, speed: 3.1, turnRate: 1.4, vertical: false, species: 2, minD: 4, maxD: 30, pos: new THREE.Vector3(8, -8, -14) });
-    addSwimmer({ speciesId: 'dolphin', geo: dolphinGeo, length: 3.1, hp: 999, speed: 4.6, turnRate: 1.25, vertical: true, minD: 3, maxD: 45, pos: new THREE.Vector3(14, -12, -20) });
+    addSwimmer({ speciesId: 'dolphin', species: 5, geo: dolphinGeo, length: 3.1, hp: 999, speed: 4.6, turnRate: 1.25, vertical: true, minD: 3, maxD: 45, pos: new THREE.Vector3(14, -12, -20) });
     addSwimmer({ speciesId: 'mantaray', geo: mantaGeo, length: 5.2, hp: 999, speed: 2.7, turnRate: 0.55, vertical: true, waveAmp: 0.07, minD: 10, maxD: 70, pos: new THREE.Vector3(-14, -22, -26) });
-    addSwimmer({ speciesId: 'beluga', geo: belugaGeo, length: 4.6, hp: 999, speed: 3.2, turnRate: 0.75, vertical: true, minD: 12, maxD: 65, pos: new THREE.Vector3(20, -28, -32) });
+    addSwimmer({ speciesId: 'beluga', species: 5, geo: belugaGeo, length: 4.6, hp: 999, speed: 3.2, turnRate: 0.75, vertical: true, minD: 12, maxD: 65, pos: new THREE.Vector3(20, -28, -32) });
     addSwimmer({ speciesId: 'leatherback', geo: leatherbackGeo, length: 3.2, hp: 999, speed: 2.4, vertical: true, waveAmp: 0.06, minD: 18, maxD: 85, pos: new THREE.Vector3(-22, -34, -30) });
     addSwimmer({ speciesId: 'orca', geo: orcaGeo, length: 7.0, hp: 999, speed: 4.0, vertical: true, species: 1, minD: 16, maxD: 75, pos: new THREE.Vector3(-18, -26, -34) });
-    addSwimmer({ speciesId: 'humpback', geo: humpbackGeo, length: 20.0, hp: 999, speed: 2.8, turnRate: 0.28, vertical: true, waveAmp: 0.08, minD: 32, maxD: 95, pos: new THREE.Vector3(22, -46, -50) });
-    const blueWhale = addSwimmer({ speciesId: 'bluewhale', geo: blueWhaleGeo, length: 34.0, hp: 999, speed: 2.6, turnRate: 0.22, vertical: true, waveAmp: 0.075, minD: 60, maxD: 160, pos: new THREE.Vector3(0, -76, -55) });
-    addSwimmer({ speciesId: 'spermwhale', geo: spermGeo, length: 22.0, hp: 999, speed: 2.9, turnRate: 0.26, vertical: true, waveAmp: 0.08, minD: 110, maxD: 260, pos: new THREE.Vector3(-26, -145, -45) });
+    addSwimmer({ speciesId: 'humpback', species: 3, geo: humpbackGeo, length: 20.0, hp: 999, speed: 2.8, turnRate: 0.28, vertical: true, waveAmp: 0.08, minD: 32, maxD: 95, pos: new THREE.Vector3(22, -46, -50) });
+    const blueWhale = addSwimmer({ speciesId: 'bluewhale', species: 3, geo: blueWhaleGeo, length: 34.0, hp: 999, speed: 2.6, turnRate: 0.22, vertical: true, waveAmp: 0.075, minD: 60, maxD: 160, pos: new THREE.Vector3(0, -76, -55) });
+    addSwimmer({ speciesId: 'spermwhale', species: 4, geo: spermGeo, length: 22.0, hp: 999, speed: 2.9, turnRate: 0.26, vertical: true, waveAmp: 0.08, minD: 110, maxD: 260, pos: new THREE.Vector3(-26, -145, -45) });
 
     // ==================== PLAYER & CONTROLS ====================
     const bodyPos = new THREE.Vector3(0, -4.0, 2.0), bodyVel = new THREE.Vector3();
@@ -2973,7 +3184,8 @@
           v: 2, lastSavedAt: Date.now(),
           score: state.score, gold: state.gold, level: state.level,
           tankIdx: state.tankIdx, toolIdx: state.toolIdx,
-          ownedTools: TOOLS.map(t => t.owned),
+          ownedTools: TOOLS.filter(tool => tool.owned).map(tool => tool.id),
+          equippedTool: TOOLS[state.toolIdx].id,
           ownedTanks: TANKS.map(t => t.owned),
           ownedSuits: SUITS.map(s => s.owned), suitIdx: state.suitIdx,
           caught: state.caught, totalCaught: state.totalCaught, maxCm: state.maxCm,
@@ -3013,12 +3225,15 @@
       state.aquaCap = d.aquaCap || 6;
       state.aquaPendingGold = d.aquaPendingGold || 0;
       state.uidSeq = d.uidSeq || (state.bag.length + state.paludarium.length + 10);
-      if (Array.isArray(d.ownedTools)) TOOLS.forEach((t, i) => { t.owned = i === 0 || t.id === 'grabber' || Boolean(d.ownedTools[i]); });
+      const previousOrder = ['harpoon','net','speargun','grabber','trawler','pod'];
+      const ownedTools = Array.isArray(d.ownedTools) ? d.ownedTools : [];
+      const ownedIds = d.equippedTool ? ownedTools : previousOrder.filter((id,i)=> i===0 || ownedTools[i]);
+      TOOLS.forEach(tool => { tool.owned = tool.id === 'grabber' || ownedIds.includes(tool.id); });
       if (Array.isArray(d.ownedTanks)) TANKS.forEach((t, i) => { t.owned = i === 0 ? true : Boolean(d.ownedTanks[i]); });
       if (Array.isArray(d.ownedSuits)) SUITS.forEach((s, i) => { s.owned = i === 0 ? true : Boolean(d.ownedSuits[i]); });
       state.suitIdx = Math.min(SUITS.length - 1, d.suitIdx || 0);
       state.tankIdx = Math.min(TANKS.length - 1, d.tankIdx || 0);
-      state.toolIdx = Math.min(TOOLS.length - 1, d.toolIdx || 0);
+      state.toolIdx = Math.max(0,TOOLS.findIndex(tool => tool.id === (d.equippedTool || previousOrder[d.toolIdx || 0])));
       if (!TOOLS[state.toolIdx].owned) state.toolIdx = 0;
 
       // Offline Paludarium Income calculation (up to 24h)
@@ -3280,19 +3495,27 @@
 
     function scoopOne(fish, speciesId, position, bodyRadius) {
       if (!fish.alive || scoop.catches.length >= 4) return;
-      candidateOffset.copy(position).sub(scoopFrom);
-      const path = scoopTo.distanceTo(scoopFrom);
-      const travel = candidateOffset.dot(scoopAxis);
-      if (travel < -.08 || travel > path + .08) return;
-      candidateOffset.addScaledVector(scoopAxis,-travel);
-      if (candidateOffset.length() + bodyRadius > .44 || reefBlocked(position,.10)) return;
+      const aheadBefore = candidateOffset.copy(position).sub(scoopFrom).dot(previousMouthNormal);
+      const aheadNow = candidateOffset.copy(position).sub(scoopTo).dot(mouthNormal);
+      if (aheadBefore < 0 || aheadNow > 0 || aheadBefore-aheadNow < .0001) return;
+      crossingPoint.lerpVectors(scoopFrom,scoopTo,aheadBefore/(aheadBefore-aheadNow));
+      candidateOffset.copy(position).sub(crossingPoint);
+      candidateOffset.addScaledVector(mouthNormal,-candidateOffset.dot(mouthNormal));
+      if (candidateOffset.length()+bodyRadius > scoopRadius || reefBlocked(position,.10)) return;
+
       fish.alive = false;
       fish.respawnT = Infinity;
       if (fish.mesh) fish.mesh.visible = false;
       const model = createImpaledFishModel(speciesId);
       if (model) {
-        model.position.set((scoop.catches.length-1.5)*.064,0,0);
-        model.rotation.set(.14,Math.PI*.86,.37);
+        scoopCaughtGroup.updateWorldMatrix(true,false);
+        model.position.copy(position);
+        scoopCaughtGroup.worldToLocal(model.position);
+        model.userData.entry = model.position.clone();
+        model.userData.settle = new THREE.Vector3((scoop.catches.length-1.5)*.105,-.06,-.026);
+        model.userData.entryTime = scoop.elapsed;
+        model.rotation.set(.14,Math.PI*.82,.31);
+        model.scale.multiplyScalar(.86);
         scoopCaughtGroup.add(model);
       }
       scoop.catches.push({fish,speciesId});
@@ -3301,30 +3524,35 @@
     function advanceScoop(dt, elapsed) {
       scoop.elapsed += dt;
       const t = scoop.elapsed;
-      const reach = THREE.MathUtils.smoothstep(t,0,.28);
-      const sweep = THREE.MathUtils.smoothstep(t,.27,.68);
-      const haul = THREE.MathUtils.smoothstep(t,.73,1.27);
-      toolPivot.position.set(.36-.90*sweep+.62*haul,-.37+.20*reach-.48*haul,-.58-.77*reach+.71*haul);
-      toolPivot.rotation.set(-.10-.25*haul, .18+1.13*sweep-.88*haul,-.20*sweep);
+      const lineUp = THREE.MathUtils.smoothstep(t,0,.26);
+      const push = THREE.MathUtils.smoothstep(t,.24,.65);
+      const roll = THREE.MathUtils.smoothstep(t,.66,.96);
+      const lift = THREE.MathUtils.smoothstep(t,.69,1.14);
+      const putAway = THREE.MathUtils.smoothstep(t,1.24,1.57);
+      toolPivot.position.set(.41-.41*lineUp+.16*lift,-.41+.31*lineUp+.12*lift-.64*putAway,-.64-.97*push+1.17*lift);
+      toolPivot.rotation.set(-.10+.10*lineUp+1.08*roll,.18*(1-lineUp),.04*roll);
       toolPivot.updateWorldMatrix(true,true);
-      toolMeshes.net.localToWorld(scoopTo.set(0,0,-.95));
-      if (scoop.previous && t >= .08 && t <= .69 && bodyPos.y < 0 && !reefBlocked(scoopTo,.10)) {
-        scoopAxis.copy(scoopTo).sub(scoopFrom).normalize();
+      scoopTo.copy(scoopMouth).applyMatrix4(toolMeshes.net.matrixWorld);
+      mouthNormal.set(0,0,-1).transformDirection(toolMeshes.net.matrixWorld);
+      if (scoop.previous && t >= .25 && t <= .67 && bodyPos.y < 0 && !reefBlocked(scoopTo,.08)) {
         for (const school of schools) {
           if (DEX_INFO[school.speciesId].cat !== 'fish' || school.cfg.length > .86) continue;
-          for (const fish of school.boids) scoopOne(fish,school.speciesId,fish.pos,school.cfg.length*.17);
+          for (const fish of school.boids) scoopOne(fish,school.speciesId,fish.pos,school.cfg.length*.15);
         }
         for (const fish of swimmers) {
-          if (DEX_INFO[fish.speciesId].cat === 'fish' && fish.length <= .86) scoopOne(fish,fish.speciesId,fish.mesh.position,fish.length*.17);
+          if (DEX_INFO[fish.speciesId].cat === 'fish' && fish.length <= .86) scoopOne(fish,fish.speciesId,fish.mesh.position,fish.length*.15);
         }
       }
       scoopFrom.copy(scoopTo);
+      previousMouthNormal.copy(mouthNormal);
       scoop.previous = true;
       for (const model of scoopCaughtGroup.children) {
+        const age = THREE.MathUtils.smoothstep(t,model.userData.entryTime,model.userData.entryTime+.23);
+        model.position.lerpVectors(model.userData.entry,model.userData.settle,age);
         model.userData.mat.uniforms.uPhase.value = elapsed*18;
-        model.rotation.z = Math.sin(elapsed*14)*.26;
+        model.rotation.z = Math.sin(elapsed*14)*.25;
       }
-      if (t >= 1.27) finishScoop(true);
+      if (t >= 1.57) finishScoop(true);
     }
 
     function finishScoop(award) {
@@ -3417,18 +3645,18 @@
       state.combo = 0; state.comboTimer = 0; state.rankTime = 60.0; state.rankSaved = false;
       Object.keys(DEX_INFO).forEach(k => { state.caught[k] = 0; });
 
-      TOOLS.forEach((t, i) => { t.owned = i === 0 || t.id === 'grabber'; });
+      TOOLS.forEach(tool => { tool.owned = tool.id === 'grabber'; });
       TANKS.forEach((t, i) => { t.owned = (i === 0); });
       SUITS.forEach((s, i) => { s.owned = (i === 0); });
       state.tankIdx = 0; state.toolIdx = 0; state.suitIdx = 0; state.defeatedBosses = {}; setPodMode(false);
 
       let offEarned = 0;
       if (mode === 'ranking') {
-        TOOLS[1].owned = true; TANKS[1].owned = true; state.tankIdx = 1;
+        TOOLS[1].owned = true; TOOLS[2].owned = true; state.toolIdx = 2; TANKS[1].owned = true; state.tankIdx = 1;
         document.getElementById('mode-pill').innerHTML = ic('timer','ic ic-sm') + ' 60초 랭킹 모드';
         document.getElementById('rank-box').classList.add('visible');
       } else if (mode === 'predator') {
-        TOOLS[2].owned = true; TANKS[3].owned = true; state.tankIdx = 3; state.toolIdx = 2;
+        TOOLS[3].owned = true; TANKS[3].owned = true; state.tankIdx = 3; state.toolIdx = 3;
         document.getElementById('mode-pill').innerHTML = ic('shark','ic ic-sm') + ' 심해 보스 사냥 모드';
         document.getElementById('rank-box').classList.remove('visible');
       } else {
@@ -3451,7 +3679,7 @@
       ['start-modal', 'shop-modal', 'dex-modal', 'rank-modal', 'over-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
       renderHotbar(); updateHUD();
       if (offEarned > 0) showToast('🌿 팔루다리움 오프라인 관람 수익 +' + offEarned.toLocaleString() + 'G 도착! [K]에서 수령하세요!', 'gold');
-      else showToast(mode === 'ranking' ? '⏱️ 60초 랭킹전 시작! 연속 포획으로 콤보를 쌓으세요!' : '🤿 투명한 바다 입수! [M] 수산시장 · [K] 팔루다리움 · [N] 낮/노을/밤 전환', 'levelup');
+      else showToast(mode === 'free' && state.level === 1 && !TOOLS[2].owned ? '왼쪽 암초에서 1번 집게로 가재를 잡고, 시장에서 팔아 2번 채집망을 구입하세요.' : mode === 'ranking' ? '⏱️ 60초 랭킹전 시작! 연속 포획으로 콤보를 쌓으세요!' : '🤿 투명한 바다 입수! [M] 수산시장 · [K] 팔루다리움 · [N] 낮/노을/밤 전환', 'levelup');
     }
 
     function setTrawler(on) {
@@ -3561,7 +3789,7 @@
               selectTool(5);
               showToast('🛸 심해 탐험 포드 & 엑소 아머 슈트 해금 완료!', 'levelup');
             } else if (pk.id === 'trawl_pack') {
-              TOOLS[3].owned = true; TOOLS[4].owned = true; state.gold += 15000;
+              TOOLS[4].owned = true; state.gold += 15000;
               showToast('🚢 대형어선 싹쓸이 & 황금 투망 + 15,000G 해금 완료!', 'gold');
             } else if (pk.id === 'gold_pack') {
               state.gold += 50000;
@@ -4337,13 +4565,13 @@
           ch.className = 'prot'; hint.textContent = '🛡️ 보호종 — 포획 불가'; hint.style.color = '#c4b5fd'; hpw.style.display = 'none';
         } else if (info.cat === 'biggame' || info.cat === 'predator' || info.cat === 'boss') {
           ch.className = state.isCharging ? 'charging' : 'danger';
-          hint.textContent = tool.type !== 'harpoon' ? '⚠️ 작살(1/3번)로만 잡을 수 있습니다!' : (bestD <= curR ? '🔱 사거리 내! 작살 발사!' : '🔱 길게 눌러 멀리 던지세요!');
+          hint.textContent = tool.type !== 'harpoon' ? '⚠️ 작살(3/4번)로만 잡을 수 있습니다!' : (bestD <= curR ? '🔱 사거리 내! 작살 발사!' : '🔱 길게 눌러 멀리 던지세요!');
           hint.style.color = info.cat === 'biggame' ? '#fde68a' : '#fda4af';
           hpw.style.display = 'block'; document.getElementById('target-hp-fill').style.width = ((best.hp / best.maxHp) * 100) + '%';
         } else {
           const ok = bestD <= curR;
           ch.className = state.isCharging ? 'charging' : (ok ? 'ok' : '');
-          hint.textContent = tool.type === 'net' ? (ok ? '망을 휘둘러 담기' : '물고기에 가까이 접근') : (ok ? '클릭하여 포획' : '가까이 접근하거나 길게 눌러 투척');
+          hint.textContent = tool.type === 'net' ? (ok ? '정면에 두고 클릭해 떠올리기' : '2.6m 안으로 접근') : (ok ? '클릭하여 포획' : '가까이 접근하거나 길게 눌러 투척');
           hint.style.color = ok ? '#6ee7b7' : '#fde68a'; hpw.style.display = 'none';
         }
         tip.classList.add('visible');
@@ -4690,16 +4918,24 @@
         const approach = THREE.MathUtils.smoothstep(capture.t,.24,.61);
         const detach = THREE.MathUtils.smoothstep(capture.t,.62,.98);
         const stow = THREE.MathUtils.smoothstep(capture.t,.96,1.49);
-        toolPivot.position.set(.42-.28*raise+.24*stow,-.36+.20*raise-.19*stow,-.76+.19*raise);
-        toolPivot.rotation.set(-.13*raise,.46*raise-.22*stow,.07);
+        toolPivot.position.set(.42-.29*raise+.24*stow,-.36+.27*raise-.19*stow,-.76+.41*raise);
+        toolPivot.rotation.set(-.08*raise,.25*raise-.22*stow,.055);
         leftGlove.visible = true;
-        leftGlove.rotation.set(-.32-.48*stow,.29,-.27);
+        leftGlove.rotation.set(.54-.44*stow,-1.03+.29*stow,.16-.23*stow);
+        const curl = THREE.MathUtils.smoothstep(capture.t,.45,.69);
+        leftGlove.userData.digits.forEach(({root,tip,openYaw},index)=>{
+          root.rotation.x = -.11 + curl*(.76+index*.055);
+          root.rotation.y = openYaw*(1-.66*curl);
+          tip.rotation.x = curl*(.68+index*.048);
+        });
+        leftGlove.userData.thumb.rotation.set(.13+curl*.31,-.88+curl*.52,-.46-curl*.14);
         if (!capture.detached) {
           toolPivot.updateWorldMatrix(true,true);
           fm.getWorldPosition(candidateOffset);
           camera.worldToLocal(candidateOffset);
-          leftGlove.position.set(-.58,-.60,-.79).lerp(candidateOffset,approach);
-          leftGlove.position.y -= .035;
+          gripOffset.set(.022,-.022,-.112).applyEuler(leftGlove.rotation);
+          candidateOffset.sub(gripOffset);
+          leftGlove.position.set(-.69,-.58,-.67).lerp(candidateOffset,approach);
           if (capture.t >= .62) {
             leftGlove.updateWorldMatrix(true,true);
             leftGlove.attach(fm);
@@ -4714,7 +4950,7 @@
           leftGlove.position.x -= detach*.14+stow*.24;
           leftGlove.position.y -= stow*.78;
         }
-        leftGlove.userData.fingers.forEach(finger => { finger.rotation.x = approach*.65; });
+        
         fm.userData.mat.uniforms.uPhase.value = elapsed*14;
         fm.userData.mat.uniforms.uStroke.value = 1-.9*detach;
         if (capture.t >= 1.49) {
