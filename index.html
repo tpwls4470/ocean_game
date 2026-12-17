@@ -2010,8 +2010,8 @@
 
     function buildLeftHand() {
       const hand = new THREE.Group();
-      const skin = new THREE.MeshStandardMaterial({color:0xc59a80,roughness:.74,vertexColors:true});
-      const nails = new THREE.MeshStandardMaterial({color:0xcba698,roughness:.65});
+      const skin = new THREE.MeshStandardMaterial({color:0xa77c65,roughness:.83,vertexColors:true});
+      const nails = new THREE.MeshStandardMaterial({color:0xad8879,roughness:.75});
       const sleeve = new THREE.MeshStandardMaterial({color:0x223238,roughness:.95,vertexColors:true});
 
       function surface(rings, material, boneCuts) {
@@ -5474,8 +5474,9 @@
         const sdx = c.cx-bodyPos.x, sdz = c.cz-bodyPos.z;
         const nearSchoolDepth = Math.abs(bodyPos.y-c.cy) < 42;
         if (!c.habitat && sdx*sdx+sdz*sdz > (nearSchoolDepth ? 48*48 : 64*64)) {
-          schoolShift.copy(bodyPos).addScaledVector(behindCamera,28+Math.random()*6)
-            .addScaledVector(_right,(Math.random()-.5)*18);
+          const side = (Math.random()<.5 ? -1 : 1)*(32+Math.random()*8);
+          schoolShift.copy(bodyPos).addScaledVector(behindCamera,-10-Math.random()*8)
+            .addScaledVector(_right,side);
           schoolShift.set(schoolShift.x-c.cx,0,schoolShift.z-c.cz);
           const margin = c.length+2;
           const wouldPop = sc.boids.some(b => b.alive && (
