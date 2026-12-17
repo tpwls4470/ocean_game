@@ -2010,85 +2010,104 @@
 
     function buildLeftHand() {
       const hand = new THREE.Group();
-      const skin = new THREE.MeshStandardMaterial({
-        color:0xc39278, roughness:.67, metalness:0, vertexColors:true
-      });
-      const nails = new THREE.MeshStandardMaterial({color:0xc5a19a,roughness:.49});
-      const sleeve = new THREE.MeshStandardMaterial({color:0x1e343c,roughness:.91,vertexColors:true});
+      const skin = new THREE.MeshStandardMaterial({color:0xc59a80,roughness:.74,vertexColors:true});
+      const nails = new THREE.MeshStandardMaterial({color:0xcba698,roughness:.65});
+      const sleeve = new THREE.MeshStandardMaterial({color:0x223238,roughness:.95,vertexColors:true});
 
-      // Each cross-section follows the flesh around the skeleton; the finger joints carry the flexion.
-      function flesh(parent, rings, material) {
-        const positions=[], tints=[], indices=[], segments=16;
-        rings.forEach(([x,y,z,width,depth],row)=>{
-          for (let step=0;step<segments;step++) {
-            const angle=step/segments*Math.PI*2;
-            const across=Math.cos(angle), top=Math.sin(angle);
-            positions.push(x+across*width,y+top*depth,z);
-            const tint=.88+.09*top+.03*Math.cos(row*2.1+step*.8);
-            tints.push(tint,tint*(.91+.08*top),tint*(.87+.09*top));
+      function surface(rings, material, boneCuts) {
+        const positions=[], colors=[], indices=[], joints=[], weights=[];
+        const sides=24;
+        rings.forEach(([x,y,z,width,depth,tone=1],row)=>{
+          for (let step=0;step<sides;step++) {
+            const angle=step/sides*Math.PI*2;
+            const across=Math.cos(angle), dorsal=Math.sin(angle);
+            positions.push(x+across*width,y+dorsal*depth,z);
+            const variation=.91+.028*dorsal+.014*Math.cos(step*.84+row*.6);
+            const crease=(1-tone)*(.46-.35*dorsal);
+            colors.push(variation-crease*.55,variation-crease,variation-crease*.98);
+            if (boneCuts) {
+              const [middle,end,blend]=boneCuts;
+              const bend=THREE.MathUtils.smoothstep(-z,middle-blend,middle+blend);
+              const curl=THREE.MathUtils.smoothstep(-z,end-blend,end+blend);
+              joints.push(0,1,2,0);
+              weights.push(1-bend,bend-curl,curl,0);
+            }
             if (row>0) {
-              const current=row*segments+step, next=row*segments+(step+1)%segments;
-              indices.push(current-segments,current,next-segments,next-segments,current,next);
+              const current=row*sides+step, next=row*sides+(step+1)%sides;
+              indices.push(current-sides,current,next-sides,next-sides,current,next);
             }
           }
         });
         const geo=new THREE.BufferGeometry();
         geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-        geo.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+        geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
         geo.setIndex(indices);
         geo.computeVertexNormals();
-        const part = new THREE.Mesh(geo,material);
-        parent.add(part);
-        return part;
+        if (!boneCuts) return new THREE.Mesh(geo,material);
+        geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(joints,4));
+        geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
+        return new THREE.SkinnedMesh(geo,material);
       }
-      flesh(hand,[
-        [0,-.006,.113,.047,.029],[-.004,-.002,.060,.060,.033],
-        [-.002,.004,.019,.078,.041],[.002,.009,-.037,.082,.037],
-        [.002,.006,-.078,.080,.027],[-.005,.001,-.095,.063,.014]
-      ],skin);
-      flesh(hand,[
+
+      hand.add(surface([
+        [-.021,-.023,.151,.050,.033],[-.010,-.012,.106,.047,.028],
+        [-.003,-.005,.065,.054,.031],[.005,-.004,.025,.070,.037],
+        [.006,-.002,-.018,.078,.035],[.003,.003,-.055,.079,.028],
+        [0,.006,-.075,.077,.022],[-.002,.005,-.090,.068,.014],
+        [-.002,.005,-.101,.047,.006],[-.002,.005,-.104,.001,.001]
+      ],skin));
+      hand.add(surface([
         [.027,-.43,1.50,.15,.109],[-.042,-.33,1.09,.127,.094],
         [-.148,-.169,.58,.102,.078],[-.111,-.10,.39,.088,.069],
-        [-.061,-.05,.219,.077,.058],[-.020,-.021,.117,.061,.044]
-      ],sleeve);
-      flesh(hand,[[-.019,-.020,.127,.061,.045],[-.011,-.015,.113,.054,.037],[0,-.006,.087,.048,.032]],skin);
+        [-.061,-.05,.219,.077,.058],[-.026,-.025,.146,.058,.040],
+        [-.018,-.020,.121,.054,.037],[-.017,-.019,.114,.050,.033]
+      ],sleeve));
+
+      function makeDigit(root, length, width, isThumb=false) {
+        const middle=.44, end=.76;
+        const profile=[
+          [-.11,.87,.84,1],[0,1,1,1],[.15,.95,.89,1],[.30,.84,.82,1],
+          [.39,.88,.88,1],[.44,.86,.84,.83],[.48,.85,.84,1],
+          [.58,.77,.72,1],[.70,.71,.69,1],[.76,.72,.72,.86],
+          [.80,.70,.70,1],[.89,.67,.67,1],[.94,.56,.58,1],
+          [.98,.34,.38,1],[1.01,.03,.03,1]
+        ];
+        const rings=profile.map(([t,w,d,tone])=>[0,-width*.18*Math.max(t,0),-length*t,width*w,width*.88*d,tone]);
+        const mesh=surface(rings,skin,[length*middle,length*end,length*.095]);
+        mesh.frustumCulled=false;
+        root.add(mesh);
+        const base=new THREE.Bone(), tip=new THREE.Bone(), endBone=new THREE.Bone();
+        tip.position.z=-length*middle;
+        endBone.position.z=-length*(end-middle);
+        mesh.add(base); base.add(tip); tip.add(endBone);
+        mesh.bind(new THREE.Skeleton([base,tip,endBone]));
+        const nail=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),nails);
+        nail.scale.set(width*(isThumb?.52:.50),width*.135,length*.079);
+        nail.position.set(0,width*.435,-length*.146);
+        nail.rotation.x=-.08;
+        endBone.add(nail);
+        return {tip,endBone};
+      }
 
       const digits=[];
-      const lengths=[.124,.158,.167,.145];
-      for(let i=0;i<4;i++) {
-        const root = new THREE.Group(), tip = new THREE.Group();
-        const length=lengths[i], width=.0176+i*.001;
-        root.position.set((i-1.53)*.039,.007,-.073+i*.001);
-        const openYaw=(i-1.6)*-.11;
+      const lengths=[.119,.151,.164,.147], widths=[.016,.0178,.0187,.0196];
+      for (let i=0;i<4;i++) {
+        const root=new THREE.Group();
+        root.position.set((i-1.5)*.037,.007,-.074-(i===0?-.012:i===2?.006:0));
+        const openYaw=(i-1.55)*-.061;
         root.rotation.y=openYaw;
         hand.add(root);
-        flesh(root,[[0,0,.019,width,.019],[0,.002,.004,width*1.08,.022],[0,0,-length*.29,width*.83,.016],[0,-.004,-length*.54,width*.78,.015]],skin);
-        tip.position.z=-length*.48;
-        root.add(tip);
-        flesh(tip,[[0,-.003,.011,width*.83,.015],[0,0,-.015,width*.78,.015],[0,-.003,-length*.36,width*.67,.012],[0,-.005,-length*.49,width*.48,.009],[0,-.005,-length*.54,.001,.001]],skin);
-        const nail = new THREE.Mesh(new THREE.SphereGeometry(1,12,8),nails);
-        nail.position.set(0,.008,-length*.39);
-        nail.scale.set(width*.56,.0035,.018);
-        tip.add(nail);
-        digits.push({root,tip,openYaw});
+        digits.push({root,openYaw,...makeDigit(root,lengths[i],widths[i])});
       }
-      const thumb = new THREE.Group();
-      thumb.position.set(.067,-.012,.02);
-      thumb.rotation.y=-.88;
-      thumb.rotation.z=-.42;
+      const thumb=new THREE.Group();
+      thumb.position.set(.061,-.013,.012);
+      thumb.rotation.set(.08,-.88,-.42);
       hand.add(thumb);
-      flesh(thumb,[[0,0,.027,.029,.026],[0,0,.009,.031,.025],[0,-.006,-.030,.024,.022],[0,-.006,-.063,.021,.017]],skin);
-      const thumbTip = new THREE.Group();
-      thumbTip.position.set(0,-.006,-.053);
-      thumb.add(thumbTip);
-      flesh(thumbTip,[[0,0,.010,.021,.017],[0,0,-.011,.021,.018],[0,-.004,-.045,.017,.014],[0,-.004,-.068,.012,.010],[0,-.004,-.075,.002,.002]],skin);
-      const thumbNail=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),nails);
-      thumbNail.position.set(0,.010,-.050);
-      thumbNail.scale.set(.011,.004,.022);
-      thumbTip.add(thumbNail);
+      const thumbJoints=makeDigit(thumb,.118,.025,true);
       hand.userData.digits=digits;
       hand.userData.thumb=thumb;
-      hand.userData.thumbTip=thumbTip;
+      hand.userData.thumbTip=thumbJoints.tip;
+      hand.userData.thumbEnd=thumbJoints.endBone;
       hand.visible=false;
       camera.add(hand);
       return hand;
@@ -2634,7 +2653,9 @@
     });
     function updateLobsters(elapsed) {
       lobsters.forEach((lobster,i)=>{
-        lobster.mesh.visible = elapsed >= lobster.readyAt;
+        if (!lobster.mesh.visible && elapsed >= lobster.readyAt && !creatureInView(lobster.mesh.position,1.2)) {
+          lobster.mesh.visible = true;
+        }
         if (!lobster.mesh.visible) return;
         const movement = elapsed*.58+i*1.3;
         const animal=lobster.mesh;
@@ -3929,13 +3950,15 @@
       toolPivot.rotation.set(-.08*raise+.17*separate,.19*raise-.20*separate,.045);
       leftGlove.visible = true;
       leftGlove.rotation.set(.19-.38*stow,-1.19+.22*stow,.33-.35*stow);
-      leftGlove.userData.digits.forEach(({root,tip,openYaw},index)=>{
-        root.rotation.x = -.045 - grip*(.64+index*.059);
-        root.rotation.y = openYaw*(1-.70*grip);
-        tip.rotation.x = -grip*(.72+index*.053);
+      leftGlove.userData.digits.forEach(({root,tip,endBone,openYaw},index)=>{
+        root.rotation.x = -.10 - grip*(.62+index*.052);
+        root.rotation.y = openYaw*(1-.75*grip);
+        tip.rotation.x = -.10 - grip*(.63+index*.044);
+        endBone.rotation.x = -.05 - grip*.29;
       });
       leftGlove.userData.thumb.rotation.set(.07-grip*.34,-.95+grip*1.13,-.46+grip*.17);
-      leftGlove.userData.thumbTip.rotation.x = -grip*.66;
+      leftGlove.userData.thumbTip.rotation.x = -.12-grip*.33;
+      leftGlove.userData.thumbEnd.rotation.x = -.07-grip*.30;
 
       if (!recovery.detached) {
         fish.position.z = -1.18-.34*slide;
@@ -4917,6 +4940,26 @@
     const _dummy = new THREE.Object3D(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
     const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _wish = new THREE.Vector3(), _hand = new THREE.Vector3(), _ray = new THREE.Vector3();
     let hudTimer = 0, whaleTimer = 6.0;
+    const creatureView = new THREE.Frustum(), creatureViewMatrix = new THREE.Matrix4();
+    const creatureBounds = new THREE.Sphere(), creatureEntry = new THREE.Vector3();
+    const schoolShift = new THREE.Vector3();
+    const schoolCandidate = new THREE.Vector3();
+    const behindCamera = new THREE.Vector3();
+
+    function creatureInView(position,radius) {
+      creatureBounds.center.copy(position);
+      creatureBounds.radius = radius;
+      return creatureView.intersectsSphere(creatureBounds);
+    }
+
+    function swimmerEntry(sw,y) {
+      const distance = Math.max(34,sw.length*1.35+8)+Math.random()*12;
+      creatureEntry.copy(bodyPos).addScaledVector(behindCamera,distance)
+        .addScaledVector(_right,(Math.random()-.5)*22);
+      creatureEntry.y = Math.min(-Math.max(2.4,sw.length*.34),y);
+      skirtReef(creatureEntry,Math.min(5,sw.length*.42));
+      return !creatureInView(creatureEntry,sw.length*.85+2);
+    }
 
     function updateReticle() {
       const tip = document.getElementById('target-tip'), ch = document.getElementById('crosshair'), hpw = document.getElementById('target-hp-wrap');
@@ -5167,8 +5210,11 @@
       }
 
       updateReef(bodyPos);
-      updateLobsters(elapsed);
       camera.position.copy(bodyPos); camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; camera.rotation.z = 0;
+      camera.updateMatrixWorld();
+      creatureView.setFromProjectionMatrix(creatureViewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      behindCamera.set(Math.sin(yaw),0,Math.cos(yaw));
+      updateLobsters(elapsed);
       camera.getWorldDirection(waterU.uCamDir.value);
       state.autoSaveTimer += dt;
       if (state.autoSaveTimer >= 10.0) { state.autoSaveTimer = 0; saveProgress(true); }
@@ -5345,8 +5391,15 @@
         if (!sw.alive) {
           sw.respawnT -= dt;
           if (sw.respawnT <= 0) {
-            sw.alive = true; sw.hp = sw.maxHp; sw.mesh.visible = true;
-            sw.mesh.position.set(bodyPos.x + (Math.random()-0.5)*70, -(sw.minD + Math.random()*(sw.maxD-sw.minD)), bodyPos.z + (Math.random()-0.5)*70);
+            const entryDepth = THREE.MathUtils.clamp(depth,sw.minD,sw.maxD);
+            if (swimmerEntry(sw,-entryDepth)) {
+              sw.mesh.position.copy(creatureEntry);
+              sw.alive = true; sw.hp = sw.maxHp; sw.mesh.visible = true;
+              sw.atkCd = 0; sw.hitFlash = 0; sw.mat.uniforms.uHit.value = 0;
+              sw.target.copy(bodyPos).addScaledVector(_right,14);
+              sw.target.y = creatureEntry.y;
+              sw.heading.copy(sw.target).sub(creatureEntry).normalize();
+            } else sw.respawnT = .25;
           }
           continue;
         }
@@ -5355,17 +5408,19 @@
         else if (sw.mat.uniforms.uHit.value > 0) sw.mat.uniforms.uHit.value = 0;
 
         const cat = DEX_INFO[sw.speciesId].cat;
-        // Seamless world streaming: if player swam far away horizontally or returned to this creature's depth band, bring it smoothly into the visible ocean around the player!
-        const hDist = Math.hypot(sw.mesh.position.x - bodyPos.x, sw.mesh.position.z - bodyPos.z);
-        const inDepthBand = (depth >= sw.minD - 45 && depth <= sw.maxD + 45) || (depth > 280 && sw.maxD >= 320);
-        if (hDist > 58 && inDepthBand) {
-          const side = (Math.random() - 0.5) * 32;
-          const ahead = 22 + Math.random() * 24;
-          const ny = (depth > 280 && sw.maxD >= 320)
-            ? Math.min(-120, bodyPos.y + (Math.random() - 0.5) * 30)
-            : Math.max(-sw.maxD, Math.min(-sw.minD, bodyPos.y + (Math.random() - 0.5) * 24));
-          sw.mesh.position.set(bodyPos.x + _fwd.x * ahead + _right.x * side, Math.min(-3, ny), bodyPos.z + _fwd.z * ahead + _right.z * side);
-          sw.target.set(bodyPos.x + (Math.random() - 0.5) * 40, Math.min(-3, ny), bodyPos.z + (Math.random() - 0.5) * 40);
+        // Relocate only when both ends are outside the camera's padded view.
+        const hDist = Math.hypot(sw.mesh.position.x-bodyPos.x,sw.mesh.position.z-bodyPos.z);
+        const inDepthBand = (depth >= sw.minD-45 && depth <= sw.maxD+45) || (depth > 280 && sw.maxD >= 320);
+        if (hDist > Math.max(64,sw.length*1.7) && inDepthBand && !creatureInView(sw.mesh.position,sw.length*.85+2)) {
+          const y = (depth > 280 && sw.maxD >= 320)
+            ? Math.min(-120,bodyPos.y+(Math.random()-.5)*30)
+            : THREE.MathUtils.clamp(bodyPos.y+(Math.random()-.5)*24,-sw.maxD,-sw.minD);
+          if (swimmerEntry(sw,y)) {
+            sw.mesh.position.copy(creatureEntry);
+            sw.target.copy(bodyPos).addScaledVector(_right,(Math.random()-.5)*34);
+            sw.target.y = creatureEntry.y;
+            sw.heading.copy(sw.target).sub(creatureEntry).normalize();
+          }
         }
         const distP = sw.mesh.position.distanceTo(bodyPos);
 
@@ -5416,17 +5471,21 @@
       // Update Instanced Fish Schools (smooth SeaGame flow + live respawn!)
       for (let s = 0; s < schools.length; s++) {
         const sc = schools[s], c = sc.cfg;
-        // Seamless horizontal streaming: whenever player swims far away and ascends back up, smoothly wrap fish schools around the player's current XZ!
-        const sdx = c.cx - bodyPos.x, sdz = c.cz - bodyPos.z;
-        const nearSchoolDepth = Math.abs(bodyPos.y - c.cy) < 42;
-        if (!c.habitat && sdx * sdx + sdz * sdz > (nearSchoolDepth ? 38 * 38 : 56 * 56)) {
-          const ahead = 14 + Math.random() * 20;
-          const side = (Math.random() - 0.5) * 28;
-          const newCx = bodyPos.x + _fwd.x * ahead + _right.x * side;
-          const newCz = bodyPos.z + _fwd.z * ahead + _right.z * side;
-          const shX = newCx - c.cx, shZ = newCz - c.cz;
-          c.cx = newCx; c.cz = newCz;
-          for (let i = 0; i < sc.boids.length; i++) { sc.boids[i].pos.x += shX; sc.boids[i].pos.z += shZ; }
+        const sdx = c.cx-bodyPos.x, sdz = c.cz-bodyPos.z;
+        const nearSchoolDepth = Math.abs(bodyPos.y-c.cy) < 42;
+        if (!c.habitat && sdx*sdx+sdz*sdz > (nearSchoolDepth ? 48*48 : 64*64)) {
+          schoolShift.copy(bodyPos).addScaledVector(behindCamera,28+Math.random()*6)
+            .addScaledVector(_right,(Math.random()-.5)*18);
+          schoolShift.set(schoolShift.x-c.cx,0,schoolShift.z-c.cz);
+          const margin = c.length+2;
+          const wouldPop = sc.boids.some(b => b.alive && (
+            creatureInView(b.pos,margin) || creatureInView(schoolCandidate.copy(b.pos).add(schoolShift),margin)
+          ));
+          if (!wouldPop) {
+            c.cx += schoolShift.x;
+            c.cz += schoolShift.z;
+            for (const b of sc.boids) b.pos.add(schoolShift);
+          }
         }
         const anchorY = (c.cy <= -120 && depth > 240) ? (bodyPos.y + ((s % 3) - 1) * 14) : c.cy;
         const drift = c.habitat ? .15 : 1;
@@ -5435,8 +5494,19 @@
           const b = sc.boids[i];
           if (!b.alive) {
             b.respawnT -= dt;
-            if (b.respawnT <= 0) { b.alive = true; b.hp = b.maxHp; b.pos.copy(sc.center).add(new THREE.Vector3((Math.random()-0.5)*10, (Math.random()-0.5)*4, (Math.random()-0.5)*10)); }
-            else { _dummy.position.set(0, 9999, 0); _dummy.scale.setScalar(0.001); _dummy.updateMatrix(); sc.mesh.setMatrixAt(i, _dummy.matrix); continue; }
+            if (b.respawnT <= 0) {
+              schoolCandidate.set((Math.random()-.5)*10,(Math.random()-.5)*4,(Math.random()-.5)*10).add(sc.center);
+              skirtReef(schoolCandidate,c.length*.58);
+              schoolCandidate.y = Math.min(-1.4,schoolCandidate.y);
+              if (!creatureInView(schoolCandidate,c.length+2)) {
+                b.alive = true; b.hp = b.maxHp; b.pos.copy(schoolCandidate);
+              } else b.respawnT = .3;
+            }
+            if (!b.alive) {
+              _dummy.position.set(0,9999,0); _dummy.scale.setScalar(.001);
+              _dummy.updateMatrix(); sc.mesh.setMatrixAt(i,_dummy.matrix);
+              continue;
+            }
           }
           _v1.copy(sc.center).sub(b.pos);
           if (_v1.length() > c.spread * 0.55) b.vel.addScaledVector(_v1.normalize(), 4.5 * dt);
@@ -5636,4 +5706,3 @@
   </script>
 </body>
 </html>
-
